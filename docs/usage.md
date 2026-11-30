@@ -116,8 +116,9 @@ pan, zoom, dragging and filters. See [webui.md](webui.md).
 
 `cargo build` builds the wasm viewer and the code viewer and embeds them (release wasm, cargo
 feature `ui`, on by default in `brickie`). It needs the wasm32 target and `wasm-bindgen-cli`; if
-they are missing it warns and builds the read-only SSR viewer. The code viewer fetches a pinned
-Monaco release from the npm registry once (needs curl, tar and openssl).
+either is missing the build fails (pass `--no-default-features` to build the read-only SSR viewer).
+The code viewer fetches a pinned Monaco release from the npm registry once (needs curl, tar and
+openssl).
 
 ```sh
 rustup target add wasm32-unknown-unknown

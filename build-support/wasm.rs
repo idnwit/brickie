@@ -6,9 +6,10 @@
 //! --target web` writes the JS glue and wasm into a directory under `OUT_DIR`. Nothing is read
 //! from or written to the source tree.
 //!
-//! Bundles are built only with the crate's `ui` cargo feature (`enabled()`). The toolchain is
-//! optional: when the wasm32 target is missing or `wasm-bindgen` is not the version pinned by the
-//! crate, `toolchain()` returns the reason and the caller falls back to its bundle-less build. A compile error in the bundle crate fails the build.
+//! Bundles are built only with the crate's `ui` cargo feature (`enabled()`). When the wasm32
+//! target is missing or `wasm-bindgen` is not the version pinned by the crate, `toolchain()`
+//! returns the reason and the build script fails the build. A compile error in the bundle crate
+//! also fails the build.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

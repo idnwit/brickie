@@ -1,7 +1,8 @@
 //! Builds the viewer bundle (wasm + JS glue) into `OUT_DIR/ui/` and sets `cfg(ui_wasm)` so the
-//! server embeds it, but only with the `ui` cargo feature. Without the feature, or when the wasm
-//! toolchain is missing (with a warning), the server serves the SSR-only, read-only page. The bundle is always built from the
-//! current sources in release mode; a prebuilt one is never used.
+//! server embeds it, but only with the `ui` cargo feature. Without the feature, the server serves
+//! the SSR-only, read-only page. With the feature enabled, a missing wasm toolchain fails the
+//! build. The bundle is always built from the current sources in release mode; a prebuilt one is
+//! never used.
 
 #[path = "../../../build-support/wasm.rs"]
 mod wasm;
@@ -28,10 +29,9 @@ fn main() {
             println!("cargo::rustc-cfg=ui_wasm");
         }
         Err(why) => {
-            println!("cargo::rustc-env=BRICKIE_UI_TAG=none");
             println!(
-                "cargo::warning=viewer bundle not built ({why}): `brickie serve` will serve the read-only SSR page"
-            )
+                "cargo::error=viewer bundle not built ({why}); use `--no-default-features` to build without the interactive UI"
+            );
         }
     }
 }
