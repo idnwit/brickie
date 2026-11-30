@@ -1,7 +1,7 @@
 //! The brick index by tag (the original's "bricks by family"): a click selects a brick.
 
 use crate::state::*;
-use brickie_web_api::{BrickScore, BrickView, GraphView, fmt_score};
+use brickie_web_api::{BrickScore, BrickView, GraphView, fmt_lines_compact, fmt_score};
 use sycamore::prelude::*;
 
 const TIP: &str = "findings (E) of any layer, then the score = findings + complexity excess; a cycle counts once for each brick in it";
@@ -41,7 +41,24 @@ fn brick_row(cx: &Cx, b: usize, brick: &BrickView) -> View {
     };
     let href = Sel::Brick(b).apply(&cx.params.get_clone(), &cx.m.g).url();
     let (name, name2) = (brick.name.clone(), brick.name.clone());
-    let members = brick.members.join(", ");
+    let members = if brick.is_group {
+        brick
+            .group_members
+            .iter()
+            .map(|m| m.name.as_str())
+            .collect::<Vec<_>>()
+            .join(", ")
+    } else {
+        brick.members.join(", ")
+    };
+    let lines = fmt_lines_compact(brick.code_lines, brick.test_lines);
+    let sub = if lines.is_empty() {
+        members
+    } else if members.is_empty() {
+        format!("{lines} lines")
+    } else {
+        format!("{lines} \u{00B7} {members}")
+    };
     view! {
         a(class=on, href=href, "data-b"=name2, on:click=move |e: Click| {
             e.prevent_default();
@@ -50,7 +67,7 @@ fn brick_row(cx: &Cx, b: usize, brick: &BrickView) -> View {
         }) {
             (name) " " span(class=sc_cls, title=TIP) { (score) }
             br()
-            span(class="muted small") { (members) }
+            span(class="muted small") { (sub) }
         }
     }
 }

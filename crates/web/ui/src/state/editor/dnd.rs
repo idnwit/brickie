@@ -113,17 +113,9 @@ pub fn new_lane_rect(rows: &[RowOut], frame: &Rect) -> Rect {
 /// What releasing `what` over `under` would do; `None`: place / reposition where dropped.
 pub fn drop_target(bricks: &[BrickView], what: Carried, under: &Under) -> Option<MoveTarget> {
     let placeholder = matches!(what, Carried::Brick(b) if bricks[b].unassigned);
+    let dragging_group = matches!(what, Carried::Brick(b) if bricks[b].is_group);
     if let Some(t) = under.brick {
-        let b = &bricks[t];
-        return Some(if b.ghost {
-            MoveTarget::No("a faded neighbour is outside this level".into())
-        } else if b.unassigned {
-            MoveTarget::No("unassigned modules are not a brick".into())
-        } else if Carried::Brick(t) == what {
-            MoveTarget::No("cannot go into itself".into())
-        } else {
-            MoveTarget::Into(t)
-        });
+        return Some(drop_on_brick(bricks, what, t, placeholder, dragging_group));
     }
     if placeholder {
         // The unassigned placeholder only goes into a brick (its members move there).
@@ -132,13 +124,63 @@ pub fn drop_target(bricks: &[BrickView], what: Carried, under: &Under) -> Option
     if under.new_lane && what != Carried::Lifted {
         return Some(MoveTarget::NewLane);
     }
-    if let (Carried::Brick(_) | Carried::Lifted, Some(up)) = (what, &under.up) {
-        return Some(MoveTarget::Up(up.clone()));
+    if let Some(target) = drop_on_up(what, under.up.as_deref(), dragging_group) {
+        return Some(target);
     }
-    match (what, under.lane.clone()) {
+    drop_on_lane(bricks, what, under.lane.as_ref())
+}
+
+fn drop_on_brick(
+    bricks: &[BrickView],
+    what: Carried,
+    t: usize,
+    placeholder: bool,
+    dragging_group: bool,
+) -> MoveTarget {
+    let b = &bricks[t];
+    if b.ghost {
+        return MoveTarget::No("a faded neighbour is outside this level".into());
+    }
+    if b.unassigned {
+        return MoveTarget::No("unassigned modules are not a brick".into());
+    }
+    if Carried::Brick(t) == what {
+        return MoveTarget::No("cannot go into itself".into());
+    }
+    if dragging_group {
+        return MoveTarget::No("groups cannot be nested".into());
+    }
+    if b.is_group && placeholder {
+        return MoveTarget::No("cannot assign modules to a group".into());
+    }
+    if b.is_group && what == Carried::Lifted {
+        return MoveTarget::No("move to this level first, then add to group".into());
+    }
+    MoveTarget::Into(t)
+}
+
+fn drop_on_up(what: Carried, up: Option<&str>, dragging_group: bool) -> Option<MoveTarget> {
+    let up = up?;
+    if !matches!(what, Carried::Brick(_) | Carried::Lifted) {
+        return None;
+    }
+    if dragging_group {
+        return Some(MoveTarget::No(
+            "groups cannot be moved across levels".into(),
+        ));
+    }
+    Some(MoveTarget::Up(up.to_string()))
+}
+
+fn drop_on_lane(
+    bricks: &[BrickView],
+    what: Carried,
+    lane: Option<&Option<String>>,
+) -> Option<MoveTarget> {
+    match (what, lane) {
         (Carried::Lifted, _) => None,
         (Carried::Brick(b), Some(l)) if bricks[b].tags.first() == l.as_ref() => None,
-        (_, Some(l)) => Some(MoveTarget::Lane(l)),
+        (_, Some(l)) => Some(MoveTarget::Lane(l.clone())),
         _ => None,
     }
 }
@@ -151,10 +193,12 @@ pub fn drop_label(bricks: &[BrickView], what: Carried, t: Option<&MoveTarget>) -
         }
         Some(MoveTarget::Into(i)) => {
             let b = &bricks[*i];
-            if b.file.is_some() {
+            if b.is_group {
+                format!("add to group {}", b.name)
+            } else if b.file.is_some() {
                 format!("into {} ({} inside)", b.name, b.children.len())
             } else {
-                format!("into {} (becomes a group)", b.name)
+                format!("into {} (becomes a composite)", b.name)
             }
         }
         Some(MoveTarget::Lane(Some(t))) => format!("tag: {t}"),
@@ -187,6 +231,21 @@ pub fn assign_op(file: &str, into: &BrickView, placeholder: &BrickView) -> Op {
         members: Some(members),
         path: None,
         independent: None,
+        group: None,
+    }
+}
+
+/// Set or clear a brick's peer group (`group = ""` ungroups it).
+pub fn set_brick_group_op(file: &str, name: &str, group: &str) -> Op {
+    Op::SetBrick {
+        file: file.to_string(),
+        name: name.to_string(),
+        desc: None,
+        tags: None,
+        members: None,
+        path: None,
+        independent: None,
+        group: Some(group.to_string()),
     }
 }
 
@@ -201,17 +260,31 @@ pub fn retag(tags: &[String], lane: Option<&str>) -> Vec<String> {
     }
 }
 
-/// The `set_brick {tags}` that moves brick `b` (of `file`) to lane `lane`; `None`: no change.
+/// The `set_brick {tags}` (or `set_group {tags}` for a peer group) that moves `b` to lane
+/// `lane`; `None`: no change.
 pub fn retag_op(file: &str, b: &BrickView, lane: Option<&str>) -> Option<Op> {
     let tags = retag(&b.tags, lane);
-    (tags != b.tags).then(|| Op::SetBrick {
-        file: file.to_string(),
-        name: b.name.clone(),
-        desc: None,
-        tags: Some(tags),
-        members: None,
-        path: None,
-        independent: None,
+    if tags == b.tags {
+        return None;
+    }
+    Some(if b.is_group {
+        Op::SetGroup {
+            file: file.to_string(),
+            name: b.name.clone(),
+            tags: Some(tags),
+            desc: None,
+        }
+    } else {
+        Op::SetBrick {
+            file: file.to_string(),
+            name: b.name.clone(),
+            desc: None,
+            tags: Some(tags),
+            members: None,
+            path: None,
+            independent: None,
+            group: None,
+        }
     })
 }
 
