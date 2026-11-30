@@ -5,10 +5,8 @@
 use anyhow::Result;
 
 /// Registered presets as (name, Markdown). Adding a preset is one line.
-pub const PRESETS: &[(&str, &str)] = &[(
-    "onion-kit",
-    include_str!("../../../../docs/presets/onion-kit.md"),
-)];
+pub const PRESETS: &[(&str, &str)] =
+    &[("onion", include_str!("../../../../docs/presets/onion.md"))];
 
 /// The text after `> ` on the first line that starts with it.
 fn summary(text: &str) -> &str {

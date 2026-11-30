@@ -13,13 +13,18 @@ Decision record for `brickie preset` and the presets in [../presets/](../presets
 | A preset states each principle with a reason, a yes/no check question and how brickie expresses it, or "review" when it cannot. | Subagents debate a design by citing a principle and answering its check; a critique without one is a preference. |
 | `include` files are called shared rule files, not presets. | One meaning per word. |
 
-## onion-kit
+## onion
 
 Inner kits model the problem without leaking the mechanism; outer details stay thin.
 
+Named `onion` (first drafted as `onion-kit`) after Onion Architecture (Palermo, 2008), whose
+tenets it keeps; each principle names its established source in the preset's Lineage section, so
+agents and reviewers argue in shared terms. Contract and adapter is called port and adapter
+(Cockburn); the sans-I/O core is also the functional core (Bernhardt).
+
 Agreed with the user: a kit is extracted on repetition or at a named boundary; two roles (kit,
 detail) apply recursively per level; instability `I = Ce/(Ca+Ce)` is the stability measure,
-counted by hand (brickie does not print it); patterns are named examples (vocabulary, sans-IO,
+counted by hand (brickie does not print it); patterns are named examples (vocabulary, sans-I/O,
 contract and adapter, kit, SDK, platform, composition root).
 
 Two independent reviews (principle quality; config correctness with a built fixture workspace)

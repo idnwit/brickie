@@ -1,6 +1,9 @@
-# onion-kit
+# onion
 
 > Peel the system into layers: inner kits model the problem without leaking how outer details solve it, so the outer details stay thin.
+
+This preset is Onion Architecture applied recursively: the same rules at every zoom level, with
+inner rings grown as reusable kits. Each principle carries its established name (see Lineage).
 
 This preset is a guide, not a configuration. A coding agent reads it, proposes the target
 project's own rules, and writes them with `brickie design` once a human approves. Reviewers use the
@@ -32,7 +35,7 @@ other edges from the links in `brickie design show`. Count co-change from the ve
 Each principle has a reason, a question a reviewer answers with yes or no, and the way brickie can
 express it. What brickie cannot express is checked in review.
 
-### P1. Inner means more stable; dependencies point inward
+### P1. Inner means more stable; dependencies point inward (Dependency Rule, Stable Dependencies)
 
 A brick is inner when it changes less often than the bricks that use it, so its I is lower. Outer
 bricks depend on inner ones; an inner brick never names an outer one.
@@ -45,14 +48,14 @@ bricks depend on inner ones; an inner brick never names an outer one.
   out of them need a rule and a link and may reach only another independent brick. `*` never
   matches an independent brick; name it or use its tag.
 
-### P2. The inner layer speaks the problem, not the mechanism
+### P2. The inner layer speaks the problem, not the mechanism (Ubiquitous Language)
 
 An inner brick's names, types and docs come from the problem domain. They never name a library,
 protocol, storage engine, framework or runtime.
 
 - A contract owns its error type, stated in domain terms; the adapter maps library errors into it.
 - `async fn` in a contract is fine; naming a runtime (its spawn, handles or executors) is a leak.
-- A sans-IO core is synchronous; time and randomness come in as inputs.
+- A sans-I/O core is synchronous; time and randomness come in as inputs.
 - Why: a leaked mechanism ties every user of the kit to that mechanism.
 - Check: if the outer implementation were replaced wholesale, would the inner brick's code or docs
   change?
@@ -68,7 +71,7 @@ composites; it is a smell, not a law. Every level follows the same principles.
 - Check: does this level mix kinds, or need a second reading to see its shape?
 - brickie: one `brickie.toml` per level; a composite (`path = "<dir>"`) opens the next level.
 
-### P4. A kit is extracted, not predicted
+### P4. A kit is extracted, not predicted (Rule of Three)
 
 Extract a kit when logic appears a second time, or at a named boundary: I/O, trust, team, third
 party, or a split of pure logic from I/O for testing. Never for an imagined future user.
@@ -88,7 +91,7 @@ when P4 allows.
 - Check: does any function that does I/O also hold branching domain logic?
 - brickie: `[[complexity]]` limits that tighten outward.
 
-### P6. Deep kits, narrow surfaces
+### P6. Deep kits, narrow surfaces (deep modules)
 
 A kit exports the smallest interface its users need and hides a deep implementation. Every export
 is a promise.
@@ -106,7 +109,7 @@ What a brick must not see, it has no path to. Never rely on discipline where str
 - Check: is any boundary held only by a comment or a review habit?
 - brickie: nothing is allowed unless a rule allows it; leave that rule out.
 
-### P8. Concrete choices are made at the root; the binary only boots
+### P8. Concrete choices are made at the root; the binary only boots (Composition Root)
 
 Only a composition root picks adapters, configuration and feature sets, and passes them inward.
 The root is a library (an app), so the whole system can be reused: by another binary, an embedding
@@ -121,7 +124,7 @@ to an exit code. Being outermost, both hold the least logic (P5).
 - brickie: a rule from the app tag to the adapter tag, and no other rule that targets adapters; a
   rule from the bin tag to the app tag only; the tightest limits on bins.
 
-### P9. One brick, one purpose
+### P9. One brick, one purpose (Common Closure)
 
 A brick's `desc` states a single purpose in the level's vocabulary.
 
@@ -136,19 +139,19 @@ Proven shapes for a kit. Pick by the "Use when" column.
 | Pattern | What it is | Use when | Example |
 |---|---|---|---|
 | Vocabulary | Plain domain types shared by everyone: ids, values, errors | Every brick would otherwise redefine the same nouns | `Order`, `Money`, `CustomerId` |
-| Sans-IO core | Logic that takes inputs (messages, time) and returns actions; never calls I/O itself | A state machine or protocol needs deterministic tests | A retry policy, a sync protocol, a pricing engine |
-| Contract + adapter | The kit declares a trait; an outer adapter implements it with a concrete library | A real I/O boundary whose implementation may change | A `PaymentGateway` trait, implemented by an HTTP card gateway adapter |
+| Sans-I/O core (functional core) | Logic that takes inputs (messages, time) and returns actions; never calls I/O itself | A state machine or protocol needs deterministic tests | A retry policy, a sync protocol, a pricing engine |
+| Port + adapter | The kit declares a port (a trait, the contract); an outer adapter implements it with a concrete library | A real I/O boundary whose implementation may change | A `PaymentGateway` trait, implemented by an HTTP card gateway adapter |
 | Kit | An in-house toolkit that makes outer code short | The same code appears in a second place | Atomic file writes, a form validator, a pagination helper |
 | SDK | A kit for code outside the project, with a stable, versioned API | Third parties extend the system | A plugin SDK that plugin authors depend on instead of the host |
 | Platform | A runtime that hosts plugins through a contract; plugins never see the host | Many features share one shape and must be added without touching the core | A job runner hosting job types, an editor hosting extensions |
 | Composition root (app) | A library that chooses adapters, wires them and exposes one entry, such as `run(config)` | Once per product or executable | `shop_server::run(Config)` |
 | Library-first binary | The binary boots the process (arguments, environment, runtime, logging, signals, exit code) and calls an app; nothing else | Always: every executable | `fn main() { shop_server::run(Config::from_env()) }` |
 
-How they fit: vocabulary sits innermost; a sans-IO core sits inside a kit; a contract is the face
+How they fit: vocabulary sits innermost; a sans-I/O core sits inside a kit; a port is the face
 of a kit and an adapter is a detail; an SDK is a kit with a promise to outsiders; a platform is a
 contract plus a host plus plugins; an app wires all of it and a binary boots the app.
 
-Sans-IO in one picture:
+Sans-I/O in one picture:
 
 ```rust
 // kit: no socket, no clock, no async runtime
@@ -170,11 +173,11 @@ loop {
 | You see | Do |
 |---|---|
 | The same logic in two outer bricks | Extract a kit at the lowest level both can see (P4). |
-| A kit needs I/O | Keep the logic as a sans-IO core or behind a contract in the kit; move the I/O into an adapter (P2, P5). |
+| A kit needs I/O | Keep the logic as a sans-I/O core or behind a port in the kit; move the I/O into an adapter (P2, P5). |
 | Feature A wants feature B | Move the shared part into a kit, or let B publish a contract or events owned by a kit (platform), or merge them. If B stays, it is acting as a kit and must pass P1, P2 and P4. |
 | A kit has one user and no boundary | Inline it (P4). |
 | A kit changes with every feature | Split it: the stable part stays a kit; the volatile part moves into the features that change it (P1). |
-| Branching logic in a binary or adapter | Move it into a sans-IO part; leave the call (P5, P8). |
+| Branching logic in a binary or adapter | Move it into a sans-I/O part; leave the call (P5, P8). |
 | Wiring code in `main` | Move it into an app library with one entry; `main` keeps only process boot (P8). |
 | Two binaries, or a test, need the same wiring | Both call the same app; never copy wiring between binaries (P8). |
 | A feature constructs its own database client | Take a contract; let the root pass the adapter (P8). |
@@ -199,7 +202,7 @@ vocabulary types                     shared nouns                (innermost)
 ```
 
 - `types`: vocabulary (orders, money, customers).
-- `pricing`: sans-IO core (totals, discounts, taxes).
+- `pricing`: sans-I/O core (totals, discounts, taxes).
 - `pay`, `store`: contracts (`PaymentGateway`, `OrderStore`).
 - `checkout`, `catalog`: features; they use kits and never each other.
 - `pay-http`, `store-sql`: adapters; they implement the contracts.
@@ -393,7 +396,7 @@ What the rules give:
 
 ## Growing the example
 
-When `pay` grows a sans-IO retry engine, zoom it into a composite. Move its crates under one folder
+When `pay` grows a sans-I/O retry engine, zoom it into a composite. Move its crates under one folder
 (`crates/pay/shop-pay`, `crates/pay/shop-pay-retry`). In the parent entry, remove `members` and set
 `path = "crates/pay"`: a composite owns every module under its path, and a member outside it is
 `config/member-outside-parent`. Keep `independent = true` and the `kit` tag on the parent entry.
@@ -412,7 +415,7 @@ desc = "PaymentGateway trait and payment states"
 name = "retry"
 members = ["shop-pay-retry"]
 independent = true
-desc = "Sans-IO retry and idempotency engine"
+desc = "Sans-I/O retry and idempotency engine"
 ```
 
 `contract` reaches `retry` freely; `retry` names nothing. A refund flow is a detail: it belongs in
@@ -451,13 +454,13 @@ Rule rows that recur:
    `brick add` has no `--independent` and one apply cannot `set` a brick it just added:
 
    ```
-   brickie design apply --base N --note "onion-kit: bricks" <<'EOF'
+   brickie design apply --base N --note "onion: bricks" <<'EOF'
    group add features --tags feature --desc "User-facing capabilities"
    brick add types --kind crate --members shop-types --tags kit --desc "Order vocabulary"
    brick add pricing --kind crate --members shop-pricing --tags kit --desc "Order totals without I/O"
    brick add checkout --kind crate --members shop-checkout --group features --desc "Cart to paid order"
    EOF
-   brickie design apply --base N+1 --note "onion-kit: rules" <<'EOF'
+   brickie design apply --base N+1 --note "onion: rules" <<'EOF'
    brick set types --independent true
    brick set pricing --independent true
    rule add tag:kit types --reason "Kits speak the shared vocabulary"
@@ -501,3 +504,25 @@ The principles are the shared rules of a review between a proposer and one or mo
 | Wiring that lives only in `main`, so nothing else can run the system | P8 |
 | Forty crates side by side in one level | P3 |
 | A boundary kept only by a code-review comment | P7 |
+
+## Lineage
+
+The established names behind each part, for reading further and for arguing in shared terms.
+
+| Part | Established name | Source |
+|---|---|---|
+| Rings with the core at the centre; inner rings define interfaces, outer rings implement them | Onion Architecture | Jeffrey Palermo, "The Onion Architecture" (2008) |
+| Any number of rings; dependencies point inward (P1) | The Dependency Rule | Robert C. Martin, *Clean Architecture*, ch. 22 |
+| Inner means more stable; `I = Ce / (Ca + Ce)` (P1) | Stable Dependencies Principle | *Clean Architecture*, ch. 14 |
+| Stable bricks are abstract | Stable Abstractions Principle | *Clean Architecture*, ch. 14 |
+| The problem's own words in the core (P2) | Ubiquitous Language | Eric Evans, *Domain-Driven Design* |
+| Extract on repetition (P4) | Rule of Three | Martin Fowler, *Refactoring* |
+| Logic without I/O, I/O at the edge (P5) | Functional Core, Imperative Shell; Sans-I/O | Gary Bernhardt (2012); Brett Cannon, "Network protocols, sans I/O" |
+| Deep kits, narrow surfaces (P6) | Deep modules | John Ousterhout, *A Philosophy of Software Design* |
+| Port + adapter pattern | Ports and Adapters (Hexagonal Architecture) | Alistair Cockburn (2005) |
+| The app wires everything (P8) | Composition Root; the Main component | Mark Seemann; *Clean Architecture*, ch. 26 |
+| Library-first binary (P8) | Separation of concerns for binary projects | *The Rust Programming Language*, ch. 12.3 |
+| One brick, one purpose (P9) | Common Closure Principle | *Clean Architecture*, ch. 13 |
+
+Boundaries as missing edges (P7), recursion per level (P3), and the kit, SDK and platform patterns
+have no single established name; they are this preset's own.

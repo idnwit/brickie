@@ -17,17 +17,17 @@ fn list_names_every_preset() {
     let out = run(&[]);
     assert!(out.status.success());
     let text = String::from_utf8(out.stdout).unwrap();
-    assert!(text.lines().any(|l| l.starts_with("onion-kit  ")));
+    assert!(text.lines().any(|l| l.starts_with("onion  ")));
 }
 
 #[test]
 fn show_prints_the_markdown() {
-    let out = run(&["onion-kit"]);
+    let out = run(&["onion"]);
     assert!(out.status.success());
     assert!(
         String::from_utf8(out.stdout)
             .unwrap()
-            .starts_with("# onion-kit")
+            .starts_with("# onion")
     );
 }
 
@@ -37,5 +37,5 @@ fn unknown_preset_exits_2_and_names_the_available_ones() {
     assert_eq!(out.status.code(), Some(2));
     assert!(out.stdout.is_empty());
     let err = String::from_utf8(out.stderr).unwrap();
-    assert!(err.contains("nope") && err.contains("onion-kit"));
+    assert!(err.contains("nope") && err.contains("onion"));
 }

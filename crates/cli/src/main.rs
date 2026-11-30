@@ -21,7 +21,7 @@
 //! brickie serve --port 7881               # reviewer webview at http://127.0.0.1:7881/
 //! brickie llms.txt                        # the guide for coding agents
 //! brickie preset                          # list built-in architecture presets (principle guides)
-//! brickie preset onion-kit                # print one preset
+//! brickie preset onion                    # print one preset
 //! ```
 //!
 //! Edit the design (the `brickie.toml` tree) with versioned writes; each write needs `--base N`,
