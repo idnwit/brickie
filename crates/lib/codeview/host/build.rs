@@ -1,8 +1,8 @@
 //! With the `ui` feature, builds the code viewer bundle into `OUT_DIR/bundle/` and embeds every
 //! file there: the page, the app wasm and JS, and Monaco's `vs/` files (fetched once from the npm
 //! registry, hash checked, cached under the target directory; needs curl, tar and openssl).
-//! Without the feature, or when a prerequisite is missing (with a warning), nothing is embedded
-//! and the router serves a page saying the viewer is not built.
+//! Without the feature, nothing is embedded and the router serves a page saying the viewer is not
+//! built. With the feature enabled, a missing prerequisite fails the build.
 
 #[path = "../../../../build-support/wasm.rs"]
 mod wasm;
@@ -105,9 +105,10 @@ fn main() {
     if wasm::enabled() {
         wasm::rerun_on_sources(&workspace);
         if let Err(why) = build(&workspace, &bundle) {
-            let _ = std::fs::remove_dir_all(&bundle);
-            std::fs::create_dir_all(&bundle).unwrap();
-            println!("cargo::warning=code viewer bundle not built ({why}): /code/ will say so");
+            println!(
+                "cargo::error=code viewer bundle not built ({why}); use `--no-default-features` to build without the interactive UI"
+            );
+            return;
         }
     }
     let mut files = Vec::new();
