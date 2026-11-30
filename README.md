@@ -74,6 +74,7 @@ Rules and links default to `scope = "all"`; narrow with `scope = "prod"` or `"te
 | Full config reference and diagnostic codes | [docs/llms.txt](docs/llms.txt), [example](docs/examples/brickie.toml) |
 | What each metric means, with examples | [docs/metrics](docs/metrics/README.md) |
 | The web viewer | [docs/webui.md](docs/webui.md) |
+| Architecture presets (`brickie preset`) | [docs/presets](docs/presets/) |
 | Design | [docs/design.md](docs/design.md) |
 | Contributing and releases | [CONTRIBUTING.md](CONTRIBUTING.md) |
 

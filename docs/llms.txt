@@ -110,6 +110,16 @@ reviewer can learn how to use the brick from that page alone, without reading th
   change as the code it describes.
 - `cargo doc --no-deps` must not warn about broken intra-doc links.
 
+## Architecture presets
+
+brickie has no built-in architecture, but it ships presets: guides of general design
+principles, patterns, worked examples and typical rule sets. A preset is never included or
+enforced; read it, then write the project's own rules with `brickie design`.
+
+- `brickie preset` lists the presets; `brickie preset ID` prints one.
+- Use a preset when the project has no design yet, when you add a level, or as the shared
+  principles of a design review. The project's own `brickie.toml` and its maintainers always win.
+
 ## Editing the design
 
 The design has two trees. The published tree is the real `brickie.toml` files. The draft
@@ -557,7 +567,7 @@ A composite and the keys that need one (shown as text because the child file mus
 
 ```toml
 # brickie.toml
-include = ["presets/layered.toml"]   # optional; relative to this file; merged first, recursively
+include = ["shared/layered.toml"]    # optional; relative to this file; merged first, recursively
 exports = ["api"]              # composite files only: children visible from outside (default
                                # none); each must name a brick of that file
 [[brick]]
