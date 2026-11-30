@@ -13,7 +13,8 @@ One Rust binary, `brickie`, with two users:
    to review what coding agents changed.
 
 The tool has **no opinion about architecture**: no built-in layers or zones. Rules live in the
-user's `brickie.toml`. A preset is a rules file other configs include.
+user's `brickie.toml`. A preset is a principle guide an agent reads to write those rules
+([design/presets.md](design/presets.md)); `include` shares rule files between configs.
 
 ## Architecture
 
@@ -52,6 +53,7 @@ brickie measure --> .brickie/cache.json --> brickie check  --> findings (text/js
 | [design/editor.md](design/editor.md) | versioned design editing: draft, publish gate (`brickie design` and the viewer's Design mode) |
 | [design/layout.md](design/layout.md) | crates, folders, crate boundaries |
 | [design/complexity.md](design/complexity.md) | lib vs wiring flow, test placement, limits per tag |
+| [design/presets.md](design/presets.md) | architecture presets: embedded principle guides, `brickie preset` |
 | [design/roadmap.md](design/roadmap.md) | distribution, steps with status, open items, accepted behaviours |
 
 ## Documentation

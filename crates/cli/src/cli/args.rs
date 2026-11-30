@@ -54,6 +54,13 @@ pub enum Command {
     /// Print the guide for coding agents.
     #[command(name = "llms.txt")]
     LlmsTxt,
+    /// Print built-in architecture presets: principle guides an agent reads to write the
+    /// project's own brickie.toml rules. A preset is guidance, never included or enforced.
+    /// Without an ID, list the presets (`<id>  <summary>` per line); with one, print it.
+    Preset {
+        /// Preset ID, as listed by `brickie preset`.
+        id: Option<String>,
+    },
 }
 
 /// Options of `brickie check`.

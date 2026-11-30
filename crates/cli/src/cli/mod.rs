@@ -6,6 +6,7 @@ mod design;
 mod interface;
 mod llms;
 mod measure;
+mod preset;
 mod serve;
 
 use anyhow::Result;
@@ -30,5 +31,9 @@ pub fn run() -> Result<i32> {
         } => interface::run(&config, &brick, from.as_deref(), json),
         Command::Serve { config, port, bind } => serve::run(config, bind, port),
         Command::LlmsTxt => llms::run(),
+        Command::Preset { id } => match id {
+            None => preset::list(),
+            Some(id) => preset::show(&id),
+        },
     }
 }

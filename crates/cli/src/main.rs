@@ -20,6 +20,8 @@
 //! brickie interface web/api --from web/ui # every site behind the edge web/ui -> web/api
 //! brickie serve --port 7881               # reviewer webview at http://127.0.0.1:7881/
 //! brickie llms.txt                        # the guide for coding agents
+//! brickie preset                          # list built-in architecture presets (principle guides)
+//! brickie preset onion-kit                # print one preset
 //! ```
 //!
 //! Edit the design (the `brickie.toml` tree) with versioned writes; each write needs `--base N`,
@@ -44,8 +46,9 @@
 //! | `design ...` | Reads and edits the design: `show`, `log`, `diff`, `undo`, `apply`, `publish`, `discard`, `brick`, `rule`, `link`, `export`, `limit`, `include`. |
 //! | `serve` | Starts the webview; `--port` (default 7881), `--bind` (default 127.0.0.1). |
 //! | `llms.txt` | Prints the guide for coding agents. |
+//! | `preset [ID]` | Lists the built-in architecture presets, or prints one: guides an agent reads to write its own rules; exit 2 for an unknown ID. |
 //!
-//! Every command takes `--config <file>` (default `brickie.toml`) except `llms.txt`.
+//! Every command takes `--config <file>` (default `brickie.toml`) except `llms.txt` and `preset`.
 //!
 //! # Exit codes and side effects
 //!
