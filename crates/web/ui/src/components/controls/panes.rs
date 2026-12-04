@@ -17,7 +17,7 @@ pub fn toggle_pane(c: &Cx, left: bool) {
     });
     let c = c.clone();
     platform::next_frame(move || {
-        if let Some(r) = platform::stage_rect() {
+        if let Some(r) = platform::stage_rect().filter(|_| c.stage.is_alive()) {
             c.stage.set(Some((r.2, r.3)));
             c.view.set(c.fit((r.2, r.3)));
         }
