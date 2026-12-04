@@ -13,7 +13,7 @@ use web_sys::wasm_bindgen::JsCast;
 
 /// Fetch the link options of the brick at `path` into `ed.links`.
 fn fetch_links(ed: Edit, path: Vec<String>) {
-    ed.links.set(Vec::new());
+    ed.links.set_silent(Vec::new());
     call::<DesignLinks>(&LinksRequest { path }, move |r| match r {
         Ok(v) => ed.links.set(v),
         Err(e) => ed.msg.set(e),

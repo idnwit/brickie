@@ -87,7 +87,10 @@ pub(super) fn app(data: PageData, initial: Params) -> View {
         });
         let c = cur.clone();
         platform::on_resize(move || {
-            if let (Some(c), Some(r)) = (current(&c), platform::stage_rect()) {
+            if let (Some(c), Some(r)) = (
+                current(&c).filter(|c| c.stage.is_alive()),
+                platform::stage_rect(),
+            ) {
                 c.stage.set(Some((r.2, r.3)));
                 c.view.set(c.fit((r.2, r.3)));
             }

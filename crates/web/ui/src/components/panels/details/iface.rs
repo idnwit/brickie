@@ -65,11 +65,19 @@ fn strip_root(p: &str) -> String {
     p.strip_prefix("root/").unwrap_or(p).to_string()
 }
 
+/// Set `sig` only if its reactive node has not been disposed (async responses can arrive
+/// after the user changed selection or level).
+fn set_if_alive<T>(sig: Signal<T>, value: T) {
+    if sig.is_alive() {
+        sig.set(value);
+    }
+}
+
 /// The Interface section of the brick at `path`.
 pub(super) fn interface_section(cx: &Cx, path: String) -> View {
     let data: Signal<Option<Result<InterfaceView, String>>> = create_signal(None);
     call::<Interface>(&InterfaceRequest { brick: path }, move |r| {
-        data.set(Some(r))
+        set_if_alive(data, Some(r))
     });
     let cx = cx.clone();
     let body = move || match data.get_clone() {
@@ -126,7 +134,7 @@ fn edge_item_view(cx: &Cx, it: &EdgeItemView) -> View {
 pub(super) fn edge_section(cx: &Cx, from: String, to: String, kind: String) -> View {
     let data: Signal<Option<Result<Vec<EdgeItemView>, String>>> = create_signal(None);
     call::<EdgeUses>(&EdgeUsesRequest { from, to, kind }, move |r| {
-        data.set(Some(r))
+        set_if_alive(data, Some(r))
     });
     let cx = cx.clone();
     let body = move || match data.get_clone() {
@@ -143,5 +151,31 @@ pub(super) fn edge_section(cx: &Cx, from: String, to: String, kind: String) -> V
     view! {
         h4(title="Every reference that makes up this edge, grouped by the used item of the target") { "Code behind the edge" }
         (body)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sycamore::reactive::{create_child_scope, create_root};
+
+    #[test]
+    fn set_if_alive_skips_disposed_signal_without_poisoning_root() {
+        let root = create_root(|| {
+            let alive = create_signal(1);
+            let mut disposed: Option<Signal<i32>> = None;
+            let scope = create_child_scope(|| {
+                disposed = Some(create_signal(0));
+            });
+            let disposed = disposed.unwrap();
+            scope.dispose();
+
+            set_if_alive(disposed, 42);
+            assert!(!disposed.is_alive());
+            assert_eq!(alive.get(), 1);
+            set_if_alive(alive, 2);
+            assert_eq!(alive.get(), 2);
+        });
+        root.dispose();
     }
 }

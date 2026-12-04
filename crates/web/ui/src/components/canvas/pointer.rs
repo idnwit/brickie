@@ -57,5 +57,7 @@ fn on_move(c: &Cx, op: Op, x: f64, y: f64) {
 /// The pointer was released at client `(x, y)`: finish the editor's drop; the operation ends.
 fn on_up(c: &Cx, x: f64, y: f64) {
     crate::components::editor::release(c, x, y, c.op.get());
-    c.op.set(None);
+    if c.op.is_alive() {
+        c.op.set(None);
+    }
 }

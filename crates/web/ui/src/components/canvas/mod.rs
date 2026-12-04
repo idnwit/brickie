@@ -34,6 +34,9 @@ use sycamore::prelude::*;
 
 /// The measured stage: record its size and fit the view (unless an editor patch kept it).
 fn first_fit(c: &Cx, s: (f64, f64)) {
+    if !c.stage.is_alive() {
+        return;
+    }
     c.stage.set(Some(s));
     if c.fit {
         c.view.set(c.fit(s));

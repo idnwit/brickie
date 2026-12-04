@@ -37,7 +37,9 @@ pub fn relayout(cx: &Cx) {
             };
             let mut d = d.clone();
             d.layout = without_level_hints(&d.layout, &level);
-            c.drag.set(Default::default());
+            if c.drag.is_alive() {
+                c.drag.set(Default::default());
+            }
             // No `keep`: the level is laid out anew and fitted.
             c.live.apply(d, Vec::new(), None);
         },
