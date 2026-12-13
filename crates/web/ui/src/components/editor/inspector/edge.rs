@@ -100,6 +100,8 @@ pub fn rule_view(cx: &Cx, r: RuleRef) -> View {
     let what = if r.link { "link" } else { "rule" };
     let title = format!("{} \u{2192} {}", rule.from, rule.to);
     let sub = format!("{what} in {}", r.file);
+    let reason = rule.reason.clone();
+    let note = (!reason.trim().is_empty()).then(|| view! { p(class="link-note") { (reason) } });
     let del = format!("Delete {what}");
     let c = cx.clone();
     let copy = super::copy_ref(rule_ref(ch.sheets.get(&r.file), r.link, &rule));
@@ -111,6 +113,7 @@ pub fn rule_view(cx: &Cx, r: RuleRef) -> View {
     view! {
         h2 { (title) (copy) }
         p(class="muted mono") { (sub) }
+        (note)
         (shared)
         (denied)
         (cycle)

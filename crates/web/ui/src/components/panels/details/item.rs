@@ -1,10 +1,29 @@
 //! Edge and finding details.
 
-use crate::state::*;
-use sycamore::prelude::*;
-
 use super::super::card::card_view;
 use super::links::*;
+use crate::components::links::end;
+use crate::state::*;
+use brickie_web_api::{EdgeView, LevelLink};
+use sycamore::prelude::*;
+
+/// The `[[link]]`s of the level that cover edge `x`: same ends, and a kind and scope it
+/// covers. Approximation of the server's `covering_link`: an edge aggregated over prod and
+/// test refs only matches the prod-or-all scope, and a `composite/child` link matches every
+/// entry into the composite (the edge does not record which child it enters through).
+fn backing_links<'a>(cx: &'a Cx, x: &EdgeView) -> Vec<&'a LevelLink> {
+    cx.level()
+        .links
+        .iter()
+        .filter(|e| {
+            !e.planned
+                && end(cx, &e.from) == Some(x.from)
+                && end(cx, &e.to) == Some(x.to)
+                && (e.kinds.is_empty() || e.kinds.contains(&x.kind))
+                && (e.scope == "all" || e.scope == if x.test { "test" } else { "prod" })
+        })
+        .collect()
+}
 
 pub(super) fn edge_detail(cx: &Cx, e: usize) -> View {
     let g = &cx.m.g;
@@ -41,6 +60,26 @@ pub(super) fn edge_detail(cx: &Cx, e: usize) -> View {
         }
     };
     let sites = super::iface::edge_section(cx, path(x.from), path(x.to), x.kind.clone());
+    let mut reasons: Vec<&str> = Vec::new();
+    for e in backing_links(cx, &x) {
+        if !reasons.contains(&e.reason.as_str()) {
+            reasons.push(&e.reason);
+        }
+    }
+    let links = (!reasons.is_empty()).then(|| {
+        let rows: Vec<View> = reasons
+            .iter()
+            .map(|r| {
+                let t = r.to_string();
+                view! { p(class="link-note") { (t) } }
+            })
+            .collect();
+        let rows = View::from(rows);
+        view! {
+            h4(title="The [[link]] declarations of this level that cover this edge") { "Links" }
+            (rows)
+        }
+    });
     let (from, to, kind) = (end(x.from), end(x.to), x.kind.clone());
     let title = format!("Deps findings ({})", x.diags.len());
     view! {
@@ -48,6 +87,7 @@ pub(super) fn edge_detail(cx: &Cx, e: usize) -> View {
         div { span(class="tag") { (scope) } }
         h4 { (title) }
         (finds)
+        (links)
         (sites)
     }
 }

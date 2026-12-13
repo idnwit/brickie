@@ -86,7 +86,8 @@ A valid link that no measured edge backs draws as a planned link, one line per b
 tooltip lists every link with its reason). In Design mode the canvas also draws the links that
 code already uses, in the colour of their kind; a link no rule allows (`design/link-denied`) is red with
 the reason in its tooltip, and a link on a cycle of links is marked. Rules are listed in the Rules
-tab, not drawn. Dash is the edge kind.
+tab, not drawn. Dash is the edge kind. Selecting an edge lists the reasons of the `[[link]]`
+declarations that cover it.
 
 | Look | Meaning |
 | --- | --- |
