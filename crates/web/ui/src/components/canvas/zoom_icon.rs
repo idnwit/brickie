@@ -13,6 +13,7 @@ pub fn zoom_icon(cx: &Cx, b: &BrickView) -> View {
     }
     let tr = "translate(8 37)";
     let path = b.path.clone();
+    let lv = path.clone();
     let c = cx.clone();
     let click = move |e: Click| {
         e.stop_propagation();
@@ -20,7 +21,7 @@ pub fn zoom_icon(cx: &Cx, b: &BrickView) -> View {
     };
     let stop = |e: Click| e.stop_propagation();
     view! {
-        g(class="zicon", transform=tr, on:mousedown=stop, on:click=click) {
+        g(class="zicon", transform=tr, "data-lv"=lv, on:mousedown=stop, on:click=click) {
             svg_title { "zoom in (or double-click the brick)" }
             rect(class="zhit", x="-3", y="-3", width="18", height="18")
             circle(cx="5", cy="5", r="4.5")

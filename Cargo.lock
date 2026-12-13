@@ -165,6 +165,7 @@ dependencies = [
  "anyhow",
  "brickie-change",
  "brickie-check",
+ "brickie-facts",
  "brickie-measure",
  "brickie-model",
  "brickie-web",

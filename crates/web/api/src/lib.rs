@@ -43,6 +43,7 @@
 //! | [`DOCS_PATH`] `/docs/<brick>` | GET | none | HTML docs page ([`DocsPage`]) |
 //! | [`CODE_PATH`] `/code/` | GET | `path`, `line`, `col` | code viewer |
 //! | [`Graph`] `/api/graph` | GET | [`Params`] | `Vec<`[`LevelView`]`>` |
+//! | [`GRAPH_SVG_PATH`] `/api/graph.svg` | GET | [`Params`] | standalone SVG canvas |
 //! | [`Diagnostics`] `/api/diagnostics` | GET | [`Params`] | `Vec<`[`DiagView`]`>` |
 //! | [`Functions`] `/api/functions` | GET | [`Params`] | `Vec<`[`FnRow`]`>` |
 //! | [`Interface`] `/api/interface` | POST | [`InterfaceRequest`] | [`InterfaceView`] |

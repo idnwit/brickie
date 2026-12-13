@@ -76,6 +76,9 @@ impl Endpoint for EdgeUses {
     type Res = Vec<EdgeItemView>;
 }
 
+/// `GET /api/graph.svg?<params>`: the current level's canvas as a standalone SVG.
+pub const GRAPH_SVG_PATH: &str = "/api/graph.svg";
+
 /// `GET /`: the page (HTML, query = [`Params`]).
 pub const PAGE_PATH: &str = "/";
 /// `GET /code/?path=&line=&col=`: the code viewer (`codeview`), embedded by the source popup

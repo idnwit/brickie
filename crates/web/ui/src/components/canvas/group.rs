@@ -78,8 +78,13 @@ fn member_card(cx: &Cx, b: usize, mi: usize, group_name: &str, m: &GroupMemberVi
     let mousedown = member_card_mousedown(cx, group_name, m);
     let click = member_card_click(cx, b, mi, m);
     let data_member = m.name.clone();
+    let data_lv = if m.is_composite {
+        m.path.clone()
+    } else {
+        String::new()
+    };
     view! {
-        g(class=cls, "data-member"=data_member, on:mousedown=mousedown, on:click=click) {
+        g(class=cls, "data-member"=data_member, "data-lv"=data_lv, on:mousedown=mousedown, on:click=click) {
             svg_title { (tip) }
             rect(class="mbox", x=mx.to_string(), y=my.to_string(), width=mw.to_string(), height=mh.to_string(), rx="4")
             text(x=(mx + 6.0).to_string(), y=(my + 18.0).to_string(), "font-size"="12", "font-weight"="600") { (name) }
@@ -141,10 +146,11 @@ fn member_card_zoom(cx: &Cx, m: &GroupMemberView, mx: f64, my: f64, mw: f64, mh:
     }
     let c = cx.clone();
     let target = m.path.clone();
+    let lv = target.clone();
     let zx = mx + mw - 14.0;
     let zy = my + mh - 12.0;
     view! {
-        g(class="zicon", transform=format!("translate({zx},{zy})"),
+        g(class="zicon", transform=format!("translate({zx},{zy})"), "data-lv"=lv,
           on:mousedown=move |e: Click| e.stop_propagation(),
           on:click=move |e: Click| {
               e.stop_propagation();

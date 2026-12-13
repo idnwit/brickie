@@ -58,9 +58,10 @@ fn edge_layers(cx: &Cx, routes: Routes) -> (View, View) {
     (group(low), group(top))
 }
 
-/// The stage: pan (drag), zoom (wheel), brick drag, click on the
-/// background clears the selection.
-pub fn canvas(cx: &Cx) -> View {
+/// The canvas SVG: rows, edges, bricks and link marks. This is the part exported as a
+/// standalone SVG; the HTML overlays and editor chrome stay outside it.
+pub(super) fn content(cx: &Cx) -> View {
+    let defs = defs();
     let n_bricks = cx.m.g.bricks.len();
     let pos: ReadSignal<Vec<Rect>> = {
         let cx = cx.clone();
@@ -74,22 +75,36 @@ pub fn canvas(cx: &Cx) -> View {
     let nodes = View::from(nodes);
     let rows = row_labels(cx);
     let frame = frame_view(cx, pos);
-    let defs = defs();
+    let layer = editor::layer(cx, pos);
+    let links = crate::components::links::layer(cx, pos);
     let view = cx.view;
     let vp = move || {
         let v = view.get();
         format!("translate({},{}) scale({})", v.x, v.y, v.k)
     };
-    let (down, wheel, bg_click) = (stage::down(cx), stage::wheel(cx), stage::bg_click(cx));
-    // The entry transition (`zin`/`zout`) plays once when the level's stage mounts.
-    let anim = cx.anim;
-    let c = cx.clone();
-    let pan_cls = move || stage_class(&c, anim);
-    let crumbs = crate::components::controls::crumbs(cx);
-    let bnd = crate::components::controls::boundary(cx);
-    let edit = editor::overlay(cx);
-    let layer = editor::layer(cx, pos);
-    let links = crate::components::links::layer(cx, pos);
+    view! {
+        (defs)
+        g(id="vp", transform=vp) {
+            (frame)
+            (rows)
+            g(class="lay") { (low) }
+            g(class="lay top") { (top) }
+            g { (nodes) }
+            (links)
+            (layer)
+        }
+    }
+}
+
+/// The canvas SVG element of the live stage.
+pub fn svg(cx: &Cx) -> View {
+    let body = content(cx);
+    view! { svg(id="svg") { (body) } }
+}
+
+/// The stage: pan (drag), zoom (wheel), brick drag, click on the
+/// background clears the selection.
+pub fn canvas(cx: &Cx) -> View {
     // The svg has no viewBox: one user unit is one CSS pixel of the stage, so pointer
     // positions map straight into the pan/zoom transform. On the next frame (the stage is in
     // the DOM) measure it and fit. Always set the view: after hydration the DOM still shows
@@ -100,20 +115,18 @@ pub fn canvas(cx: &Cx) -> View {
             first_fit(&c, (sw, sh));
         }
     });
+    let svg = svg(cx);
+    let (down, wheel, bg_click) = (stage::down(cx), stage::wheel(cx), stage::bg_click(cx));
+    // The entry transition (`zin`/`zout`) plays once when the level's stage mounts.
+    let anim = cx.anim;
+    let c = cx.clone();
+    let pan_cls = move || stage_class(&c, anim);
+    let crumbs = crate::components::controls::crumbs(cx);
+    let bnd = crate::components::controls::boundary(cx);
+    let edit = editor::overlay(cx);
     view! {
         div(id="stage", class=pan_cls, on:mousedown=down, on:wheel=wheel, on:click=bg_click) {
-            svg(id="svg") {
-                (defs)
-                g(id="vp", transform=vp) {
-                    (frame)
-                    (rows)
-                    g(class="lay") { (low) }
-                    g(class="lay top") { (top) }
-                    g { (nodes) }
-                    (links)
-                    (layer)
-                }
-            }
+            (svg)
             div(class="ovl") { (crumbs) (bnd) }
             (edit)
         }

@@ -24,7 +24,7 @@ Serves: P3, P13, P15, P16.
   Left: filters (group, levels, code, free text) and the bricks listed by tag. Right:
   with nothing selected, findings by group and the functions table (click a column to sort);
   with a selection, its score, findings, worst functions, edges, interface and a Code button.
-  Header: presets, the Data layers menu, Fit, Auto layout, Reload, Design, Measure,
+  Header: presets, the Data layers menu, Fit, Auto layout, Reload, SVG, Design, Measure,
   and the side-panel toggles (hide the findings list or the detail panel; the canvas takes their
   width and fits again).
 - A brick shows its name, tag, a heat bar and a badge with its finding count; the tooltip
@@ -36,6 +36,33 @@ Serves: P3, P13, P15, P16.
 - Presets: Architecture (default; edges and `deps` findings), Violations (only edges and bricks
   with findings, with a sub-filter: all, deps, complexity, stale, interface), All, and Custom (entered only by
   changing a data layer).
+
+## SVG export
+
+Serves: P13, P15.
+
+The SVG button opens `/api/graph.svg` with the current view parameters: the same level, preset,
+layers, selection and boundary mode, but only the canvas (no header, panels or overlays). For docs
+without a server, `brickie export docs/architecture.svg` writes the same canvas (`--level`,
+`--preset`, `--layers`, `--boundary`, `--measure`); link that file in Markdown.
+
+An `<img src="architecture.svg" alt="brickie architecture">` tag embeds the same SVG statically on
+hosts that block SVG image interaction; plain Markdown image syntax is the same thing on GitHub and
+GitLab.
+
+The served SVG carries an `Open in new tab for interactive` hint that its script hides on load, so
+the hint only remains where SVG scripts cannot run (Markdown image embeds). Opened directly in a
+browser it is interactive: drag the background to pan, use the wheel or `+`/`-` to zoom, arrow keys
+to pan, `0` or double-click the background to reset, and click a brick or edge to highlight it. The
+magnifier or double-click on a composite fetches that level's `/api/graph.svg` and swaps `#vp` in
+place, with `history.pushState` for Back.
+`brickie export` writes the smallest variant instead: one level, no script, no hint — a static
+image meant to be committed and embedded.
+Brick badges, heat bars and code/test line summaries stay
+visible; score, complexity excess, edge counts and link reasons are in the SVG tooltips, with
+workspace paths shown relative to the project root. Embedded in
+Markdown as an image it is static, because browsers and repository hosts disable SVG interaction in
+image contexts. Design mode hides the button and the endpoint rejects `edit=1`.
 
 ## Nested bricks
 

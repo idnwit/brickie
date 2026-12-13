@@ -119,6 +119,9 @@ pub fn brick_scores(g: &GraphView, diags: &[DiagView]) -> Vec<BrickScore> {
 
 /// Score as shown: at most two decimals, no trailing zeros.
 pub fn fmt_score(s: f64) -> String {
+    if s == 0.0 {
+        return "0".into();
+    }
     let t = format!("{s:.2}");
     t.trim_end_matches('0').trim_end_matches('.').to_string()
 }
@@ -224,6 +227,7 @@ mod tests {
     fn formatting_and_heat() {
         assert_eq!(fmt_score(3.25), "3.25");
         assert_eq!(fmt_score(2.0), "2");
+        assert_eq!(fmt_score(-0.0), "0");
         assert_eq!(heat_len(3.0), 1.0);
         assert_eq!(heat_len(0.5), 0.25);
         assert_eq!([0.5, 0.9, 1.2, 1.8].map(heat_level), [0, 1, 2, 3]);

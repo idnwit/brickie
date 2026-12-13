@@ -1,0 +1,65 @@
+/* Standalone canvas SVG: only the selectors used inside the exported graph. */
+:root{--bd-green:#2e8b57;--bd-amber:#a67c00;--bd-red:#c0261f;--agent:#7e4bb0;--l-uses:#2f7dd1;--l-implements:#2e9e6b;--l-reexports:#d18a2f;--l-deny:#d23c3c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bd-green:#5fc88a;--bd-amber:#f1d98a;--bd-red:#ff6a5f;--agent:#b98af0}}
+:root{font:14px/1.45 "IBM Plex Sans","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+text{font-family:inherit}
+.node text{fill:var(--ink);pointer-events:none}.node{cursor:pointer}.node{transition:opacity .15s}.node.dh{opacity:.25}.node .sub{fill:var(--muted);font-size:13px}
+.node .indep-ico path{fill:none;stroke:var(--muted);stroke-width:1.3;stroke-linejoin:round}
+.rcap{fill:var(--muted);font-size:12px;font-weight:600;opacity:1;text-anchor:middle}
+.edge text{display:none;font-size:14px;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:3px;pointer-events:none;text-anchor:middle}
+.edge.lab text,.edge:hover text,.edge.sel text,.edge.hot text{display:inline}
+.edge.off{display:none}
+.edge .vis{fill:none;stroke-width:calc(0.55px*var(--k,1))}
+.edge .halo{display:none;fill:none;stroke-linecap:round}
+.edge .hit{fill:none;stroke:transparent;stroke-width:12;cursor:pointer}
+.edge .lab{fill:var(--muted)}
+.edge .mark{font-size:18px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px;pointer-events:none}
+.edge.ok .vis{stroke:var(--e-ok);stroke-width:calc(0.5px*var(--k,1))}
+.edge.kc.ok .vis{stroke-width:calc(0.55px*var(--k,1))}
+.edge.kc.k-uses.ok .vis{stroke:var(--k-uses)}.edge.kc.k-implements.ok .vis{stroke:var(--k-implements)}.edge.kc.k-reexports.ok .vis{stroke:var(--k-reexports)}
+.edge.kc.k-uses.ok .lab{fill:var(--k-uses)}.edge.kc.k-implements.ok .lab{fill:var(--k-implements)}.edge.kc.k-reexports.ok .lab{fill:var(--k-reexports)}
+.edge.ok.sel .vis,.edge.ok.hot .vis,.edge.ok.hov .vis{stroke:var(--e-ok-hot)}
+.edge.kc.k-uses.ok.sel .vis,.edge.kc.k-uses.ok.hot .vis{stroke:var(--k-uses)}
+.edge.kc.k-implements.ok.sel .vis,.edge.kc.k-implements.ok.hot .vis{stroke:var(--k-implements)}
+.edge.kc.k-reexports.ok.sel .vis,.edge.kc.k-reexports.ok.hot .vis{stroke:var(--k-reexports)}
+.edge.err .vis{stroke:var(--e-err);stroke-width:calc(0.6px*var(--k,1))}
+.edge.err .halo{display:inline;stroke:var(--e-err);stroke-width:5;stroke-opacity:.2}
+.edge.err .mark{fill:var(--e-err)}
+.edge.sel .vis,.edge.hot .vis{stroke-width:.6px}.edge.err.sel .vis,.edge.err.hot .vis{stroke-width:.6px}
+.edge.hov .halo{display:inline}.edge.hov .vis{stroke-width:.6px!important}.edge.hov .halo{stroke-opacity:.6}
+.edge.wall .mark{display:inline;fill:var(--e-err);font-size:20px}
+.node .box{fill:var(--node);stroke:var(--b-ok);stroke-width:1.2}
+.node.bd-red .box{fill:var(--b-err-fill);stroke:var(--b-err);stroke-width:3.2}
+.node.sel .box{stroke:var(--sel);stroke-width:2.8}
+.node:focus{outline:none}.node:focus-visible .box{stroke:var(--sel);stroke-width:2.5}
+.node.hov .box{stroke:var(--sel)!important;stroke-width:3.2}.node.hov{opacity:1!important}
+.sbadge rect{stroke:none}.sbadge text{font-size:11px;font-weight:700;fill:#fff;pointer-events:none;text-anchor:middle}
+.sbadge.clean rect{fill:var(--ok)}.sbadge.err rect{fill:var(--b-err)}
+.heat .track{fill:var(--band);stroke:var(--line);stroke-width:.5}
+.heat .hbar{fill:var(--h0)}.heat.h1 .hbar{fill:var(--h1)}.heat.h2 .hbar{fill:var(--h2)}.heat.h3 .hbar{fill:var(--h3)}
+.frame .fline{stroke:var(--ink);stroke-width:1;stroke-dasharray:4 4;opacity:.28}
+.node.comp .box{stroke:var(--ink)}
+.node.comp:not(.bd-red) .box{fill:var(--comp-fill)}.node .box2{fill:none;stroke:var(--ink);stroke-width:1;opacity:.45;pointer-events:none}
+.node.grp:not(.bd-red) .box{fill:color-mix(in srgb,var(--comp-fill) 65%,var(--bg));stroke-dasharray:6 3}
+.node.grp .grp-empty{fill:var(--muted);font:italic 12px ui-sans-serif,sans-serif;pointer-events:none}
+.node.grp .mcard{cursor:pointer}.node.grp .mcard .mbox{fill:var(--node);stroke:var(--line);stroke-width:1.2}
+.node.grp .mcard.comp .mbox{fill:var(--comp-fill);stroke:var(--ink)}
+.node.grp .mcard.bd-red .mbox{stroke:var(--e-err);stroke-width:1.6}
+.node.grp .mcard.sel .mbox{stroke:var(--sel);stroke-width:2.2}
+.node.grp .iedge{fill:none;stroke:var(--e-err);stroke-width:.6;stroke-dasharray:4 2;pointer-events:stroke}
+.node.ghost{opacity:.5}.node.ghost .box{fill:var(--bg);stroke-dasharray:4 3}
+.node.independent .box{stroke-dasharray:2 2}.node.unassigned .box{stroke-dasharray:3 3;stroke:var(--b-warn)}
+.port circle,circle.port{fill:var(--sel);stroke:var(--node);stroke-width:1.5}.port text{display:none;fill:var(--sel);font:500 10px ui-monospace,monospace;paint-order:stroke;stroke:var(--panel);stroke-width:3px}.node:hover .port text,.node.sel .port text{display:block}
+.node .zicon{cursor:zoom-in}.node .zicon .zhit{fill:transparent}.node .zicon circle,.node .zicon line{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round}.node .zicon:hover circle,.node .zicon:hover line{stroke:var(--sel);stroke-width:2}
+.l-uses{--lc:var(--l-uses)}.l-implements{--lc:var(--l-implements)}.l-reexports{--lc:var(--l-reexports)}.l-deny,.plink.denied{--lc:var(--l-deny)}
+.pedge{cursor:pointer}.pedge .line{fill:none;stroke:var(--lc);stroke-width:.55;stroke-dasharray:7 5}.pedge .hit{fill:none;stroke:transparent;stroke-width:12}
+.pedge.agent .line{stroke:var(--agent)}.pedge.sel .line{stroke-width:.6}.pedge.denied .line{stroke:var(--l-deny);stroke-dasharray:3 4}.pedge.cycle .line{stroke-width:.6}
+.qmark circle{fill:var(--warn);stroke:var(--panel)}.qmark text{fill:var(--panel);font-size:11px;font-weight:700;pointer-events:none}
+.plinks.view .pedge .line{stroke:var(--warn)}
+.klabel{fill:var(--lc);font-size:10px;font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:3px;pointer-events:none}
+.pedge.agent .klabel{fill:var(--agent)}.pedge.denied .klabel{fill:var(--l-deny)}
+.rlabel{display:none;fill:var(--ink);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:4px;pointer-events:none}.plink:hover .rlabel,.plink.picked .rlabel,.plink.sel .rlabel{display:block}
+.abadge{display:none;fill:var(--agent);font-weight:700;font-size:11px}.plink:hover .abadge,.plink.picked .abadge,.plink.sel .abadge{display:block}
+
+.xbg{fill:var(--bg)}
+.xhint{fill:var(--muted);font-size:12px;pointer-events:none}
