@@ -66,6 +66,13 @@ brickie serve     # viewer on http://127.0.0.1:7881
 Rules and links default to `scope = "all"`; narrow with `scope = "prod"` or `"test"`. A code edge is allowed only when a link covers it and a rule allows that link (`deps/unlinked` otherwise).
 `check` verifies structure, not runtime behaviour: keep the project's own tests.
 
+## Architecture
+
+brickie's own workspace, exported with `brickie export docs/architecture.svg` (static image;
+`brickie serve` shows the interactive view):
+
+![brickie architecture](docs/architecture.svg)
+
 ## Docs
 
 | Topic | Where |
