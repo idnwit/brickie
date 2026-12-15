@@ -120,6 +120,19 @@ enforced; read it, then write the project's own rules with `brickie design`.
 - Use a preset when the project has no design yet, when you add a level, or as the shared
   principles of a design review. The project's own `brickie.toml` and its maintainers always win.
 
+## Exporting the architecture canvas
+
+`brickie export <out.svg>` writes the canvas of one level as a static, scriptless SVG for
+Markdown docs. Options: `--level` (`web` or `root/web`), `--preset`, `--layers`, `--boundary`,
+`--measure` (measure first when stale). The image shows the same brick badges, heat bars and
+line summaries as the viewer; score, edge counts and link reasons are in the SVG tooltips.
+
+- Embed it as a plain Markdown image committed next to the doc, and regenerate it in the same
+  change whenever the design or the measured structure changes.
+- The export is static on purpose: Markdown hosts sandbox SVG scripts, so interactivity never
+  survives an embed. Review interactively in `brickie serve` instead; never hand-edit or
+  annotate the exported file.
+
 ## Editing the design
 
 The design has two trees. The published tree is the real `brickie.toml` files. The draft

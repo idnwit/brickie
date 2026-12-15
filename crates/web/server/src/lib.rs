@@ -37,7 +37,6 @@
 //! | `GET /docs/` and `GET /docs/<brick>` | the docs page of a brick (404 for an unknown brick) |
 //! | `GET /code/` | the code viewer, backed by the cache and the check result |
 //! | `GET /api/graph`, `/api/diagnostics`, `/api/functions` | the page data under the same params |
-//! | `GET /api/graph.svg` | the level canvas as a standalone SVG (view mode only) |
 //! | `POST /api/interface`, `POST /api/edge-uses` | a brick's interface; the sites behind an edge |
 //! | `GET /api/events` | Server-Sent Events: design, cache, measure and config changes |
 //! | `GET /api/measure`, `POST /api/measure` | the measure job's state; start it (single flight) |

@@ -75,4 +75,4 @@ pub const APP_ID: &str = "app";
 pub const DATA_ID: &str = "brickie-data";
 
 #[cfg(not(target_arch = "wasm32"))]
-pub use components::{render_page, render_svg, render_svg_static};
+pub use components::{render_page, render_svg_static};

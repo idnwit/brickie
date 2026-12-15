@@ -18,7 +18,7 @@ Scope: `brickie serve` webview, its decisions, the layout port, the embedded cod
 | New SSE connections get current state first | `EventSource` reconnect resyncs without replay |
 | Measure job runs in the server process, single flight (`/api/measure`) | one cache writer; the page shows progress |
 | Colours are CSS variables in `crates/web/ui/styles/`; classes change style, never geometry | state changes never move layout |
-| Canvas SVG export (`/api/graph.svg`, `brickie export`) reuses the SSR canvas for a standalone artifact of one level; `edit=1` is rejected | the document artifact and the page share layout, evaluation and metric rendering instead of a second graph implementation |
+| Canvas SVG export (`brickie export`) reuses the SSR canvas for a standalone static artifact of one level | the document artifact and the page share layout, evaluation and metric rendering instead of a second graph implementation |
 | SVG interactivity is progressive: a fixed pan/zoom script runs when the file is opened directly, while Markdown image and `<img>` contexts show the same file statically | browsers disable scripts and hit-testing for SVG used as an image; claiming interactivity inside Markdown would be false |
 
 - Endpoint list: `crates/web/api`. Bundle: built by `crates/web/server/build.rs` (feature `ui`)
@@ -34,28 +34,21 @@ Scope: `brickie serve` webview, its decisions, the layout port, the embedded cod
 
 ## SVG export
 
-`GET /api/graph.svg?<params>` and `brickie export <out.svg>` render the canvas of one level as a
-self-contained SVG document. The CLI takes `--level` (`web` or `root/web`), `--preset`, `--layers`,
+`brickie export <out.svg>` renders the canvas of one level as a self-contained, scriptless SVG
+document. The CLI takes `--level` (`web` or `root/web`), `--preset`, `--layers`,
 `--boundary` and `--measure`; `brickie_web::graph_svg` loads the same working design and cache
-without starting the server. Both paths use the same `PageData`, `Params`, layout and evaluation as
-the page, then strip hydration-only markup, dead attributes and float tails, and show workspace
-paths relative to the measured root. The file has no header, panels, breadcrumbs or editor overlay;
-planned links stay because they are canvas content. `lv`, preset/layer, selection, focus and
-boundary params affect the output; function table params do not. Design mode is not exportable
-(`edit=1` answers 400): the artifact is for review, not for editing.
+without starting the server. The export uses the same `PageData`, `Params`, layout and evaluation
+as the page, then strips hydration-only markup, dead attributes and float tails, and shows
+workspace paths relative to the measured root. The file has no header, panels, breadcrumbs or
+editor overlay; planned links stay because they are canvas content. `lv`, preset/layer, selection,
+focus and boundary params affect the output; function table params do not. Design mode is not
+exportable: the artifact is for review, not for editing.
 
 The SVG carries the same visible brick metrics as the canvas (finding badge, heat bar, tag and
 code/test line summary) plus the same `<title>` details (score, complexity excess, children, edge
-counts and link reasons). The two artifacts differ in script: `brickie export` writes the smallest
-variant — one level, no script, no hint — meant to be committed and embedded as a Markdown image;
-the served endpoint keeps the interactive script (pan, wheel/keyboard zoom, reset, selection) plus
-an `Open in new tab for interactive` hint that the script hides as soon as it runs, so the hint
-only remains where scripts cannot run. On the endpoint the `data-lv` hooks let the magnifier or a
-double-click on a composite fetch that level's `/api/graph.svg` and swap `#vp` in place
-(SPA-style, with `history.pushState` for Back); a downloaded `file://` document or a failed fetch
-falls back to a full navigation. In an
-image embed such as `<img src="architecture.svg">` on GitHub/GitLab/VS Code the platform shows a
-static image; that is a deliberate degradation, not a feature claim.
+counts and link reasons). It is deliberately static — one level, no script — because every Markdown
+host (GitHub included) sandboxes SVG scripts anyway; interactivity lives in the viewer itself,
+never in an export. The file is meant to be committed and embedded as a Markdown image.
 
 ## Layout port
 

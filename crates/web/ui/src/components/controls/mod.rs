@@ -14,7 +14,6 @@ mod toggles;
 
 use crate::platform;
 use crate::state::*;
-use brickie_web_api::GRAPH_SVG_PATH;
 use presets::{presets, vscope};
 use sycamore::prelude::*;
 use toggles::layers_menu;
@@ -35,26 +34,6 @@ fn counts(cx: &Cx) -> impl Fn() -> View + 'static {
         );
         view! {
             span(title=tip) { b(class="err") { (shown.to_string()) } (if shown == 1 { " error" } else { " errors" }) (hidden) }
-        }
-    }
-}
-
-/// Link to the standalone SVG of the current view (hidden in Design mode, which the export
-/// rejects: an export is a review artifact, not editor chrome).
-fn export_link(cx: &Cx) -> impl Fn() -> View + 'static {
-    let cx = cx.clone();
-    move || {
-        if cx.editing() {
-            return View::default();
-        }
-        let q = cx.params.with(|p| p.query());
-        let href = if q.is_empty() {
-            GRAPH_SVG_PATH.to_string()
-        } else {
-            format!("{GRAPH_SVG_PATH}?{q}")
-        };
-        view! {
-            a(class="segb sm", href=href, target="_blank", title="Open the canvas as a standalone SVG (interactive when opened directly; static when embedded in Markdown)") { "SVG" }
         }
     }
 }
@@ -85,7 +64,6 @@ pub fn header(cx: &Cx) -> View {
     let pill = measure::pill(cx.bus.pill);
     let presets = presets(cx);
     let panes = panes::pane_buttons(cx);
-    let export = export_link(cx);
     view! {
         header {
             b { "brickie" }
@@ -95,7 +73,6 @@ pub fn header(cx: &Cx) -> View {
             button(id="fit", title="Fit the graph in the stage", on:click=fit) { "Fit" }
             button(id="relayout", title="Lay the level out again: moved bricks go back where the automatic layout places them", on:click=relayout) { "Auto layout" }
             button(id="reload", on:click=move |_: Click| platform::reload()) { "Reload" }
-            (export)
             (design)
             (measure)
             (pill)

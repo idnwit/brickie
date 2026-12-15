@@ -62,4 +62,3 @@ text{font-family:inherit}
 .abadge{display:none;fill:var(--agent);font-weight:700;font-size:11px}.plink:hover .abadge,.plink.picked .abadge,.plink.sel .abadge{display:block}
 
 .xbg{fill:var(--bg)}
-.xhint{fill:var(--muted);font-size:12px;pointer-events:none}

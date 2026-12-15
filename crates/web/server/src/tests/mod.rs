@@ -15,7 +15,6 @@ mod levels;
 mod levels_snapshot;
 mod links;
 mod measure;
-mod svg;
 
 use super::*;
 use axum::body::Body;
@@ -113,11 +112,6 @@ impl Site {
     pub(crate) async fn call(&self, req: Request<Body>) -> (StatusCode, String) {
         let (status, _, body) = self.call_full(req).await;
         (status, body)
-    }
-
-    pub(crate) async fn get_full(&self, uri: &str) -> (StatusCode, HeaderMap, String) {
-        self.call_full(Request::get(uri).body(Body::empty()).unwrap())
-            .await
     }
 
     pub(crate) async fn get(&self, uri: &str) -> (StatusCode, String) {

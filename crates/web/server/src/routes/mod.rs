@@ -10,7 +10,6 @@ mod guard;
 mod index;
 mod interface;
 mod measure;
-mod svg;
 mod view;
 
 pub(crate) use assets::{bundle, wasm_embedded};
@@ -38,7 +37,6 @@ pub fn router(state: AppState) -> Router {
         .route(Diagnostics::PATH, get(api::diagnostics))
         .route(Functions::PATH, get(api::functions))
         .route(Graph::PATH, get(api::graph))
-        .route(GRAPH_SVG_PATH, get(svg::graph_svg))
         .route(Interface::PATH, post(interface::interface))
         .route(EdgeUses::PATH, post(interface::edge_uses))
         .route(DesignGet::PATH, get(editor::state))
