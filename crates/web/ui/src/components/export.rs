@@ -84,14 +84,11 @@ fn workspace_relative(s: &str, workspace: &str) -> String {
 fn strip_root(s: &str, needles: &[&str]) -> String {
     let mut out = String::with_capacity(s.len());
     let mut rest = s;
-    loop {
-        let Some((at, needle)) = needles
-            .iter()
-            .filter_map(|n| rest.find(n).map(|i| (i, *n)))
-            .min_by_key(|(i, _)| *i)
-        else {
-            break;
-        };
+    while let Some((at, needle)) = needles
+        .iter()
+        .filter_map(|n| rest.find(n).map(|i| (i, *n)))
+        .min_by_key(|(i, _)| *i)
+    {
         out.push_str(&rest[..at]);
         let boundary = rest[..at].bytes().next_back().is_none_or(|b| {
             !b.is_ascii_alphanumeric() && !matches!(b, b'/' | b'.' | b'-' | b'_' | b'~')
