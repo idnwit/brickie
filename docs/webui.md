@@ -41,13 +41,13 @@ Serves: P3, P13, P15, P16.
 
 Serves: P13, P15.
 
-`brickie export docs/architecture.svg` writes the current architecture canvas as a static,
-scriptless SVG (`--level`, `--preset`, `--layers`, `--boundary`, `--measure`) for linking in
-Markdown docs — no server needed. An `<img src="architecture.svg" alt="brickie architecture">` tag
-or plain Markdown image syntax embeds it on GitHub and GitLab. Regenerate and commit the file when
-the design changes. Interactivity (pan, zoom, drill-down) is the viewer's job; hosts sandbox SVG
-scripts, so the export never carries one. Brick badges, heat bars and code/test line summaries stay
-visible; score, complexity excess, edge counts and link reasons are in the SVG tooltips.
+`brickie export docs/architecture.svg` writes the architecture canvas as a single-file SVG
+(`--level`, `--preset`, `--layers`, `--boundary`, `--measure`) for linking in Markdown docs — no
+server needed. An `<img>` tag or plain Markdown image syntax embeds it statically on GitHub and
+GitLab; linking the file itself (a CDN or raw URL) opens it as a document, where the inline script
+pans, zooms and drills down into composite bricks client-side, with `?lv=` for Back/Forward. Brick
+badges, heat bars and code/test line summaries stay visible; score, complexity excess, edge counts
+and link reasons are in the SVG tooltips. Regenerate and commit the file when the design changes.
 
 ## Nested bricks
 

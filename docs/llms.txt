@@ -122,16 +122,17 @@ enforced; read it, then write the project's own rules with `brickie design`.
 
 ## Exporting the architecture canvas
 
-`brickie export <out.svg>` writes the canvas of one level as a static, scriptless SVG for
+`brickie export <out.svg>` writes the architecture canvas as a single-file SVG for
 Markdown docs. Options: `--level` (`web` or `root/web`), `--preset`, `--layers`, `--boundary`,
 `--measure` (measure first when stale). The image shows the same brick badges, heat bars and
 line summaries as the viewer; score, edge counts and link reasons are in the SVG tooltips.
 
 - Embed it as a plain Markdown image committed next to the doc, and regenerate it in the same
   change whenever the design or the measured structure changes.
-- The export is static on purpose: Markdown hosts sandbox SVG scripts, so interactivity never
-  survives an embed. Review interactively in `brickie serve` instead; never hand-edit or
-  annotate the exported file.
+- The embed is always a static image (hosts run images with no script), but the same file opened
+  as a document — a CDN or raw link, or a local double-click — pans, zooms and drills down
+  client-side. For the full reviewer experience use `brickie serve`; never hand-edit or annotate
+  the exported file.
 
 ## Editing the design
 

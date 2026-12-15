@@ -97,8 +97,12 @@ fn export_writes_a_standalone_svg() {
     assert!(svg.starts_with("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"));
     assert!(svg.contains("brickie architecture canvas: root"), "{svg}");
     assert!(svg.contains("class=\"node"), "{svg}");
-    assert!(!svg.contains("<script"), "{svg}");
-    assert!(!svg.contains("class=\"xhint\""), "{svg}");
+    assert!(svg.contains("<script>"), "{svg}");
+    assert!(svg.contains("class=\"xhint\""), "{svg}");
+    assert!(svg.contains("class=\"lv\" data-lv=\"root\""), "{svg}");
+    assert!(svg.contains("data-lv=\"root/web\""), "{svg}");
+    assert!(svg.contains("style=\"display:none\""), "{svg}");
+    assert!(svg.contains("data-t=\"translate("), "{svg}");
     assert!(!svg.contains("data-id="), "{svg}");
 }
 

@@ -70,7 +70,8 @@ Rules and links default to `scope = "all"`; narrow with `scope = "prod"` or `"te
 
 brickie's own workspace, exported with `brickie export docs/architecture.svg`. Click the image
 (or [open full-page](https://cdn.jsdelivr.net/gh/idnwit/brickie@main/docs/architecture.svg)) for
-the SVG document, where the brick and edge tooltips work; `brickie serve` shows the interactive view:
+the interactive document — pan, zoom, drill down into bricks and hover the tooltips;
+`brickie serve` shows the live viewer:
 
 [![brickie architecture](docs/architecture.svg)](https://cdn.jsdelivr.net/gh/idnwit/brickie@main/docs/architecture.svg)
 

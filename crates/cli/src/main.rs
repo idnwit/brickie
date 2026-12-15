@@ -46,7 +46,7 @@
 //! | `interface <brick>` | Prints a brick's interface; `--json`, `--from <brick>`. |
 //! | `design ...` | Reads and edits the design: `show`, `log`, `diff`, `undo`, `apply`, `publish`, `discard`, `brick`, `rule`, `link`, `export`, `limit`, `include`. |
 //! | `serve` | Starts the webview; `--port` (default 7881), `--bind` (default 127.0.0.1). |
-//! | `export <out.svg>` | Writes the canvas of one level as a static SVG; `--level`, `--preset`, `--layers`, `--boundary`, `--measure`. |
+//! | `export <out.svg>` | Writes the canvas as a single-file SVG (static as an image, interactive as a document); `--level`, `--preset`, `--layers`, `--boundary`, `--measure`. |
 //! | `llms.txt` | Prints the guide for coding agents. |
 //! | `preset [ID]` | Lists the built-in architecture presets, or prints one: guides an agent reads to write its own rules; exit 2 for an unknown ID. |
 //!

@@ -1,9 +1,11 @@
-//! The standalone static SVG export of the canvas (server-side only): the same level, layout
-//! and evaluation as the page, wrapped as a scriptless XML document for Markdown embeds.
+//! The standalone SVG export of the canvas (server-side only): every level, layout and
+//! evaluation of the page in one XML document. Embedded as a Markdown image it is a static
+//! picture; opened as a document its script pans, zooms and drills down client-side.
 
 use super::canvas;
 use crate::state::{Cx, Shared};
 use brickie_web_api::{PageData, Params, level_index};
+use sycamore::prelude::*;
 
 /// Virtual stage width of the export viewport (SVG user units).
 pub const SVG_W: f64 = 1440.0;
@@ -113,6 +115,97 @@ fn xml(s: &str) -> String {
 
 fn clean(body: String, workspace: &str) -> String {
     workspace_relative(&strip_hk_attrs(&strip_comments(&body)), workspace)
+}
+
+/// Pan, zoom, reset, selection and drill-down for the standalone document. Every level is a
+/// `g.lv` keyed by its path with its fitted transform in `data-t`; switching levels toggles
+/// visibility and resets the viewport, with `?lv=` in the URL for Back/Forward. The script runs
+/// only when the SVG is opened as a document, so the image embed stays a static picture.
+const SCRIPT: &str = r#"
+(function(){
+var svg=document.documentElement,vp=document.getElementById('vp');
+if(!svg||!vp){return}
+var xh=document.querySelector('.xhint');if(xh){xh.style.display='none'}
+var x=0,y=0,k=1,home={x:0,y:0,k:1},selected=null;
+var lvs={},cur=null,gs=document.querySelectorAll('g.lv');
+for(var i=0;i<gs.length;i++){
+var g=gs[i];lvs[g.getAttribute('data-lv')]=g;
+if(g.style.display!=='none'){cur=g}
+}
+function readVP(){x=0;y=0;k=1;var m=/translate\(([^,]+),([^\)]+)\) scale\(([^\)]+)\)/.exec(vp.getAttribute('transform')||'');if(m){x=parseFloat(m[1]);y=parseFloat(m[2]);k=parseFloat(m[3]);}home={x:x,y:y,k:k};}
+function apply(){vp.setAttribute('transform','translate('+x+','+y+') scale('+k+')');}
+readVP();
+function box(){return {r:svg.getBoundingClientRect(),vb:svg.viewBox.baseVal};}
+function point(e){var b=box();return {x:b.vb.x+(e.clientX-b.r.left)*b.vb.width/b.r.width,y:b.vb.y+(e.clientY-b.r.top)*b.vb.height/b.r.height};}
+function zoomAt(px,py,factor){var nk=Math.max(0.15,Math.min(3,k*factor));x=px-(px-x)*(nk/k);y=py-(py-y)*(nk/k);k=nk;apply();}
+function zoomEvent(e,factor){var p=point(e);zoomAt(p.x,p.y,factor);}
+function closeItem(e){return e.target&&e.target.closest?e.target.closest('.node,.edge,.plink,.mcard,.zicon'):null;}
+function levelURL(lv){var u=new URL(location.href);u.searchParams.delete('lv');u.searchParams.delete('brick');u.searchParams.delete('edge');u.searchParams.delete('item');if(lv&&lv!=='root'){u.searchParams.set('lv',lv)}return u.toString();}
+function showLevel(lv,push){
+var g=lvs[lv];
+if(!g||g===cur){return}
+if(cur){cur.style.display='none'}
+g.style.display='';cur=g;
+vp.setAttribute('transform',g.getAttribute('data-t')||'');
+readVP();
+selected=null;
+if(push!==false){try{history.pushState({lv:lv},'',levelURL(lv))}catch(_){}}
+}
+function zoomTo(el){var lv=el&&el.getAttribute?el.getAttribute('data-lv'):null;if(lv&&lvs[lv]){showLevel(lv,true);return true}return false}
+window.addEventListener('popstate',function(){var lv=new URLSearchParams(location.search).get('lv')||'root';showLevel(lv,false)});
+var pan=null,moved=false;
+svg.addEventListener('pointerdown',function(e){
+if(e.button!==0||closeItem(e)){return}
+pan={sx:e.clientX,sy:e.clientY,x:x,y:y};moved=false;
+try{svg.setPointerCapture(e.pointerId)}catch(_){}
+e.preventDefault();
+});
+svg.addEventListener('pointermove',function(e){
+if(!pan){return}
+var b=box(),sx=b.vb.width/b.r.width,sy=b.vb.height/b.r.height;
+x=pan.x+(e.clientX-pan.sx)*sx;y=pan.y+(e.clientY-pan.sy)*sy;
+if(Math.abs(e.clientX-pan.sx)+Math.abs(e.clientY-pan.sy)>3){moved=true}
+apply();
+});
+svg.addEventListener('pointerup',function(){pan=null;setTimeout(function(){moved=false},0);});
+svg.addEventListener('pointercancel',function(){pan=null;});
+svg.addEventListener('wheel',function(e){e.preventDefault();zoomEvent(e,Math.exp(-e.deltaY*0.0015));},{passive:false});
+svg.addEventListener('dblclick',function(e){
+var n=e.target&&e.target.closest?e.target.closest('.node,.mcard'):null;
+if(n&&zoomTo(n)){return}
+if(!closeItem(e)){x=home.x;y=home.y;k=home.k;apply();}
+});
+svg.addEventListener('keydown',function(e){
+var cx=(svg.viewBox.baseVal.x+svg.viewBox.baseVal.width/2),cy=(svg.viewBox.baseVal.y+svg.viewBox.baseVal.height/2),step=60;
+if(e.key==='+'||e.key==='='){zoomAt(cx,cy,1.2);e.preventDefault();}
+else if(e.key==='-'||e.key==='_'){zoomAt(cx,cy,1/1.2);e.preventDefault();}
+else if(e.key==='0'){x=home.x;y=home.y;k=home.k;apply();e.preventDefault();}
+else if(e.key==='ArrowLeft'){x+=step;e.preventDefault();}
+else if(e.key==='ArrowRight'){x-=step;e.preventDefault();}
+else if(e.key==='ArrowUp'){y+=step;e.preventDefault();}
+else if(e.key==='ArrowDown'){y-=step;e.preventDefault();}
+apply();
+});
+selected=svg.querySelector('.sel');
+svg.addEventListener('click',function(e){
+if(moved){return}
+var zi=e.target&&e.target.closest?e.target.closest('.zicon'):null;
+if(zi&&zoomTo(zi)){return}
+var n=closeItem(e);
+if(selected){selected.classList.remove('sel')}
+selected=n;
+if(selected){selected.classList.add('sel')}
+});
+var deep=new URLSearchParams(location.search).get('lv');
+if(deep&&lvs[deep]){showLevel(deep,false)}
+})();
+"#;
+
+/// The always-visible hint for image embeds: Markdown hosts show the SVG statically, so the
+/// file itself says how to get the interactive document. The script hides it as soon as it
+/// runs, so it only remains where scripts cannot run.
+fn hint() -> &'static str {
+    r#"<text class="xhint" x="1428" y="888" text-anchor="end">Open in new tab for interactive</text>"#
 }
 
 fn shell_open(title: &str, desc: &str) -> String {
@@ -274,35 +367,61 @@ fn strip_named_attr(tag: &str, name: &str) -> String {
 
 fn document(title: &str, desc: &str, body: &str) -> String {
     format!(
-        "{}\n<style>{}</style>\n{}\n{}",
+        "{}\n<style>{}</style>\n{}\n{}\n<script><![CDATA[{}]]></script>\n{}",
         shell_open(title, desc),
         crate::SVG_CSS,
         minify(body),
+        hint(),
+        SCRIPT,
         "</svg>\n"
     )
 }
 
-/// Render the canvas of `params` as a standalone, deterministic, scriptless SVG document:
-/// the artifact `brickie export` writes, meant to be committed and embedded as a static
-/// Markdown image.
+/// Render every level of `data` as one standalone, deterministic SVG document: the artifact
+/// `brickie export` writes. Static as a Markdown image; opened as a document the embedded
+/// script pans, zooms, selects and drills down with no server and no network.
 #[cfg(not(target_arch = "wasm32"))]
-pub fn render_svg_static(data: &PageData, params: &Params) -> String {
+pub fn render_svg(data: &PageData, params: &Params) -> String {
+    let lv0 = level_index(&data.levels, params.level_path());
     let body = sycamore::render_to_string({
         let data = data.clone();
         let params = params.clone();
         move || {
+            let paths: Vec<String> = data.levels.iter().map(|l| l.path.clone()).collect();
             let sh = Shared::new(data, params.clone());
-            let lv = sh.level_of(&params);
-            let cx = Cx::new(&sh, lv, Some((SVG_W, SVG_H)));
-            canvas::content(&cx)
+            let defs = canvas::defs_view();
+            let mut vp0 = String::new();
+            let groups: Vec<View> = (0..paths.len())
+                .map(|i| {
+                    let cx = Cx::new(&sh, i, Some((SVG_W, SVG_H)));
+                    let v = cx.view.get_clone_untracked();
+                    let t = format!("translate({},{}) scale({})", v.x, v.y, v.k);
+                    if i == lv0 {
+                        vp0 = t.clone();
+                    }
+                    let hidden = if i == lv0 { "" } else { "display:none" };
+                    let inner = canvas::inner(&cx);
+                    let path = paths[i].clone();
+                    view! {
+                        g(class="lv", "data-lv"=path, "data-t"=t, style=hidden) {
+                            (inner)
+                        }
+                    }
+                })
+                .collect();
+            let groups = View::from(groups);
+            view! {
+                (defs)
+                g(id="vp", transform=vp0) {
+                    (groups)
+                }
+            }
         }
     });
     let body = clean(body, &data.cache.workspace);
-    let lv = level_index(&data.levels, params.level_path());
-    let path = &data.levels[lv].path;
+    let path = &data.levels[lv0].path;
     let title = format!("brickie architecture canvas: {path}");
-    let desc =
-        "Static architecture canvas for documentation; `brickie serve` shows the interactive view.";
+    let desc = "Static as a Markdown image. Opened directly it is interactive: drag the background to pan, use the wheel or +/- to zoom, arrow keys to pan and 0 or double-click the background to reset. Double-click a composite brick or click its magnifier to open it; the browser Back button returns. Brick and edge details are in their tooltips.";
     document(&title, desc, &body)
 }
 

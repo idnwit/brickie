@@ -218,7 +218,7 @@ pub fn graph_svg(config: &Path, options: &SvgOptions) -> Result<String> {
         data.levels.iter().any(|l| l.path == path),
         "unknown level `{path}`"
     );
-    Ok(brickie_ui::render_svg_static(&data, &params))
+    Ok(brickie_ui::render_svg(&data, &params))
 }
 
 /// Serves `opts.config` until the process ends: loads the config and cache once (so a missing

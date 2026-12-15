@@ -23,7 +23,7 @@ pub fn render_page(data: &PageData, params: &Params) -> String {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub use export::render_svg_static;
+pub use export::render_svg;
 
 /// Attach the app to the server-rendered `host`.
 #[cfg(all(target_arch = "wasm32", feature = "hydrate"))]

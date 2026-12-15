@@ -18,7 +18,7 @@ Scope: `brickie serve` webview, its decisions, the layout port, the embedded cod
 | New SSE connections get current state first | `EventSource` reconnect resyncs without replay |
 | Measure job runs in the server process, single flight (`/api/measure`) | one cache writer; the page shows progress |
 | Colours are CSS variables in `crates/web/ui/styles/`; classes change style, never geometry | state changes never move layout |
-| Canvas SVG export (`brickie export`) reuses the SSR canvas for a standalone static artifact of one level | the document artifact and the page share layout, evaluation and metric rendering instead of a second graph implementation |
+| Canvas SVG export (`brickie export`) reuses the SSR canvas for a standalone artifact embedding every level | the document artifact and the page share layout, evaluation and metric rendering instead of a second graph implementation |
 | SVG interactivity is progressive: a fixed pan/zoom script runs when the file is opened directly, while Markdown image and `<img>` contexts show the same file statically | browsers disable scripts and hit-testing for SVG used as an image; claiming interactivity inside Markdown would be false |
 
 - Endpoint list: `crates/web/api`. Bundle: built by `crates/web/server/build.rs` (feature `ui`)
@@ -34,7 +34,7 @@ Scope: `brickie serve` webview, its decisions, the layout port, the embedded cod
 
 ## SVG export
 
-`brickie export <out.svg>` renders the canvas of one level as a self-contained, scriptless SVG
+`brickie export <out.svg>` renders the canvas of one level as a self-contained, single-file SVG
 document. The CLI takes `--level` (`web` or `root/web`), `--preset`, `--layers`,
 `--boundary` and `--measure`; `brickie_web::graph_svg` loads the same working design and cache
 without starting the server. The export uses the same `PageData`, `Params`, layout and evaluation
@@ -46,9 +46,13 @@ exportable: the artifact is for review, not for editing.
 
 The SVG carries the same visible brick metrics as the canvas (finding badge, heat bar, tag and
 code/test line summary) plus the same `<title>` details (score, complexity excess, children, edge
-counts and link reasons). It is deliberately static — one level, no script — because every Markdown
-host (GitHub included) sandboxes SVG scripts anyway; interactivity lives in the viewer itself,
-never in an export. The file is meant to be committed and embedded as a Markdown image.
+counts and link reasons). Every level is embedded as a `g.lv` group with its fitted transform in
+`data-t`. Embedded as a Markdown image the file is a static picture — hosts run images with no
+script anyway; opened as a document (for example through a CDN link or a local double-click) the
+inline script pans, zooms, selects and drills down client-side by toggling the level groups, with
+`?lv=` in the URL for Back/Forward — no server, no network. The `Open in new tab for interactive`
+hint stays visible exactly where the script cannot run, because the script hides it on load. The
+file is meant to be committed and embedded as a Markdown image.
 
 ## Layout port
 

@@ -58,10 +58,15 @@ fn edge_layers(cx: &Cx, routes: Routes) -> (View, View) {
     (group(low), group(top))
 }
 
-/// The canvas SVG: rows, edges, bricks and link marks. This is the part exported as a
-/// standalone SVG; the HTML overlays and editor chrome stay outside it.
-pub(super) fn content(cx: &Cx) -> View {
-    let defs = defs();
+/// The marker definitions of the canvas, shared by every level of an export.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn defs_view() -> View {
+    defs()
+}
+
+/// The viewport content of one level: frame, rows, edges, bricks and link marks, without the
+/// `#vp` wrapper, so the export can embed several levels side by side in one document.
+pub(super) fn inner(cx: &Cx) -> View {
     let n_bricks = cx.m.g.bricks.len();
     let pos: ReadSignal<Vec<Rect>> = {
         let cx = cx.clone();
@@ -77,6 +82,22 @@ pub(super) fn content(cx: &Cx) -> View {
     let frame = frame_view(cx, pos);
     let layer = editor::layer(cx, pos);
     let links = crate::components::links::layer(cx, pos);
+    view! {
+        (frame)
+        (rows)
+        g(class="lay") { (low) }
+        g(class="lay top") { (top) }
+        g { (nodes) }
+        (links)
+        (layer)
+    }
+}
+
+/// The canvas SVG: rows, edges, bricks and link marks. This is the part exported as a
+/// standalone SVG; the HTML overlays and editor chrome stay outside it.
+pub(super) fn content(cx: &Cx) -> View {
+    let defs = defs();
+    let inner = inner(cx);
     let view = cx.view;
     let vp = move || {
         let v = view.get();
@@ -85,13 +106,7 @@ pub(super) fn content(cx: &Cx) -> View {
     view! {
         (defs)
         g(id="vp", transform=vp) {
-            (frame)
-            (rows)
-            g(class="lay") { (low) }
-            g(class="lay top") { (top) }
-            g { (nodes) }
-            (links)
-            (layer)
+            (inner)
         }
     }
 }
