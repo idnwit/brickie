@@ -46,6 +46,7 @@ pub fn node_view(cx: &Cx, b: usize, pos: ReadSignal<Vec<Rect>>) -> View {
     let (c1, c2) = (cx.clone(), cx.clone());
     let down = move |e: Click| press(&c1, b, &e);
     let target = zoom_target(&brick);
+    let data_lv = target.clone().unwrap_or_default();
     let click = move |e: Click| click_brick(&c2, b, target.as_deref(), &e);
     let inner = if brick.composite() {
         let (iw, ih) = ((r0.w - 8.0).to_string(), (r0.h - 8.0).to_string());
@@ -72,7 +73,7 @@ pub fn node_view(cx: &Cx, b: usize, pos: ReadSignal<Vec<Rect>>) -> View {
         View::default()
     };
     view! {
-        g(class=cls, transform=transform, "data-id"=brick.name.clone(), tabindex="0",
+        g(class=cls, transform=transform, "data-id"=brick.name.clone(), "data-lv"=data_lv, tabindex="0",
             on:mousedown=down, on:click=click) {
             svg_title { (tip) }
             rect(class="box", width=w, height=h, rx="6")

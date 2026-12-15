@@ -3,6 +3,7 @@
 mod args;
 mod check;
 mod design;
+mod export;
 mod interface;
 mod llms;
 mod measure;
@@ -30,6 +31,7 @@ pub fn run() -> Result<i32> {
             from,
         } => interface::run(&config, &brick, from.as_deref(), json),
         Command::Serve { config, port, bind } => serve::run(config, bind, port),
+        Command::Export(args) => export::run(args),
         Command::LlmsTxt => llms::run(),
         Command::Preset { id } => match id {
             None => preset::list(),

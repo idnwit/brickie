@@ -79,7 +79,7 @@ use anyhow::{Context, Result};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use brickie_check::check::Loaded;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 pub use routes::router;
@@ -91,6 +91,19 @@ pub struct Options {
     /// The address to bind. Only a loopback address allows writes (see the write guard).
     pub bind: String,
     pub port: u16,
+}
+
+/// View options for [`graph_svg`]. Empty fields keep the viewer defaults (`root`, `arch`).
+#[derive(Debug, Default, Clone)]
+pub struct SvgOptions {
+    /// Level path as the viewer stores it: `root`, `root/web`.
+    pub level: String,
+    /// View preset: `arch`, `viol`, `all` or `custom`.
+    pub preset: String,
+    /// Layer differences from the preset, comma separated (`+tests,-cx`).
+    pub layers: String,
+    /// Outside edges of a composite: `children` or `frame`.
+    pub boundary: String,
 }
 
 /// The shared state of every request: where the config is, what the server is bound to, the
@@ -176,6 +189,36 @@ impl IntoResponse for Failure {
         )
             .into_response()
     }
+}
+
+/// Render the canvas of `options` as a standalone static SVG document, without starting the
+/// server.
+///
+/// This is the CLI export path (`brickie export`): it loads the same working design and cache
+/// as [`run`], then returns a single-level image with no script, sized for Markdown embeds.
+pub fn graph_svg(config: &Path, options: &SvgOptions) -> Result<String> {
+    let (loaded, _) = brickie_change::working::load(config)?;
+    let cache_file = brickie_check::check::config_dir(config).join(".brickie/cache.json");
+    let data = data::page(&loaded, &cache_file);
+    let mut params = brickie_web_api::Params::default();
+    if !options.level.is_empty() {
+        params.lv = options.level.clone();
+    }
+    if !options.preset.is_empty() {
+        params.p = options.preset.clone();
+    }
+    if !options.layers.is_empty() {
+        params.lay = options.layers.clone();
+    }
+    if !options.boundary.is_empty() {
+        params.bnd = options.boundary.clone();
+    }
+    let path = params.level_path();
+    anyhow::ensure!(
+        data.levels.iter().any(|l| l.path == path),
+        "unknown level `{path}`"
+    );
+    Ok(brickie_ui::render_svg(&data, &params))
 }
 
 /// Serves `opts.config` until the process ends: loads the config and cache once (so a missing

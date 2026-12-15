@@ -18,7 +18,7 @@ mod measure;
 
 use super::*;
 use axum::body::Body;
-use axum::http::{Request, StatusCode};
+use axum::http::{HeaderMap, Request, StatusCode};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -98,14 +98,20 @@ impl Site {
         self.dir.path().join("brickie.toml")
     }
 
-    pub(crate) async fn call(&self, req: Request<Body>) -> (StatusCode, String) {
+    pub(crate) async fn call_full(&self, req: Request<Body>) -> (StatusCode, HeaderMap, String) {
         let resp = router(AppState::new(self.config()))
             .oneshot(req)
             .await
             .unwrap();
         let status = resp.status();
+        let headers = resp.headers().clone();
         let body = resp.into_body().collect().await.unwrap().to_bytes();
-        (status, String::from_utf8_lossy(&body).into_owned())
+        (status, headers, String::from_utf8_lossy(&body).into_owned())
+    }
+
+    pub(crate) async fn call(&self, req: Request<Body>) -> (StatusCode, String) {
+        let (status, _, body) = self.call_full(req).await;
+        (status, body)
     }
 
     pub(crate) async fn get(&self, uri: &str) -> (StatusCode, String) {

@@ -51,6 +51,8 @@ pub enum Command {
         #[arg(long, default_value = "127.0.0.1")]
         bind: String,
     },
+    /// Write the canvas of one level as a standalone SVG file.
+    Export(ExportArgs),
     /// Print the guide for coding agents.
     #[command(name = "llms.txt")]
     LlmsTxt,
@@ -77,6 +79,31 @@ pub struct CheckArgs {
     #[arg(long = "brick", value_name = "PATH")]
     pub bricks: Vec<String>,
     /// Run measure first when the cache is missing, unreadable or has stale findings.
+    #[arg(long)]
+    pub measure: bool,
+}
+
+/// Options of `brickie export`.
+#[derive(clap::Args)]
+pub struct ExportArgs {
+    /// Output SVG file.
+    #[arg(value_name = "OUT")]
+    pub out: PathBuf,
+    #[arg(long, default_value = "brickie.toml")]
+    pub config: PathBuf,
+    /// Level to export: `root` (default), `web` or `root/web`.
+    #[arg(long, value_name = "PATH")]
+    pub level: Option<String>,
+    /// View preset: `arch` (default), `viol`, `all` or `custom`.
+    #[arg(long, value_name = "PRESET")]
+    pub preset: Option<String>,
+    /// Layer differences from the preset, comma separated (`+tests,-cx`).
+    #[arg(long, value_name = "LAYERS")]
+    pub layers: Option<String>,
+    /// Outside edges of a composite: `children` (default) or `frame`.
+    #[arg(long, value_name = "MODE")]
+    pub boundary: Option<String>,
+    /// Run measure first when the cache is missing, unreadable or stale.
     #[arg(long)]
     pub measure: bool,
 }

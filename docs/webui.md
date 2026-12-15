@@ -24,7 +24,7 @@ Serves: P3, P13, P15, P16.
   Left: filters (group, levels, code, free text) and the bricks listed by tag. Right:
   with nothing selected, findings by group and the functions table (click a column to sort);
   with a selection, its score, findings, worst functions, edges, interface and a Code button.
-  Header: presets, the Data layers menu, Fit, Auto layout, Reload, Design, Measure,
+  Header: presets, the Data layers menu, Fit, Auto layout, Reload, SVG, Design, Measure,
   and the side-panel toggles (hide the findings list or the detail panel; the canvas takes their
   width and fits again).
 - A brick shows its name, tag, a heat bar and a badge with its finding count; the tooltip
@@ -36,6 +36,18 @@ Serves: P3, P13, P15, P16.
 - Presets: Architecture (default; edges and `deps` findings), Violations (only edges and bricks
   with findings, with a sub-filter: all, deps, complexity, stale, interface), All, and Custom (entered only by
   changing a data layer).
+
+## SVG export
+
+Serves: P13, P15.
+
+`brickie export docs/architecture.svg` writes the architecture canvas as a single-file SVG
+(`--level`, `--preset`, `--layers`, `--boundary`, `--measure`) for linking in Markdown docs — no
+server needed. An `<img>` tag or plain Markdown image syntax embeds it statically on GitHub and
+GitLab; linking the file itself (a CDN or raw URL) opens it as a document, where the inline script
+pans, zooms and drills down into composite bricks client-side, with `?lv=` for Back/Forward. Brick
+badges, heat bars and code/test line summaries stay visible; score, complexity excess, edge counts
+and link reasons are in the SVG tooltips. Regenerate and commit the file when the design changes.
 
 ## Nested bricks
 
@@ -86,7 +98,8 @@ A valid link that no measured edge backs draws as a planned link, one line per b
 tooltip lists every link with its reason). In Design mode the canvas also draws the links that
 code already uses, in the colour of their kind; a link no rule allows (`design/link-denied`) is red with
 the reason in its tooltip, and a link on a cycle of links is marked. Rules are listed in the Rules
-tab, not drawn. Dash is the edge kind.
+tab, not drawn. Dash is the edge kind. Selecting an edge lists the reasons of the `[[link]]`
+declarations that cover it.
 
 | Look | Meaning |
 | --- | --- |

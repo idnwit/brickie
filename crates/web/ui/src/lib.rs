@@ -62,10 +62,17 @@ pub const CSS: &str = concat!(
     include_str!("../styles/editor-canvas.css"),
 );
 
+/// Stylesheet of the standalone canvas SVG export.
+#[cfg(not(target_arch = "wasm32"))]
+const SVG_CSS: &str = concat!(
+    include_str!("../styles/theme.css"),
+    include_str!("../styles/svg.css"),
+);
+
 /// Id of the element the app renders into.
 pub const APP_ID: &str = "app";
 /// Id of the `<script type="application/json">` element holding the page data.
 pub const DATA_ID: &str = "brickie-data";
 
 #[cfg(not(target_arch = "wasm32"))]
-pub use components::render_page;
+pub use components::{render_page, render_svg};
